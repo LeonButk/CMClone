@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OP Market 🏴‍☠️
 
-## Getting Started
+Ein kleiner Cardmarket für euren Freundeskreis: One Piece Karten einstellen, finden,
+Kaufanfrage schicken, persönlich übergeben – ohne Versand- und Servicegebühren.
 
-First, run the development server:
+**Technik:** Next.js (Hosting auf Vercel) + Supabase (Datenbank, Logins, Kartenfotos).
+Beides ist für eure Größe kostenlos.
 
+## Funktionen
+
+- Registrierung nur mit **Einladungscode** (wird in der Datenbank geprüft, nicht umgehbar)
+- Karten einstellen: Name, Kartennummer (z.B. OP05-119), Set, Seltenheit, Zustand
+  (MT/NM/EX/GD/LP/PL/PO wie bei Cardmarket), Sprache, Parallel/Alt Art, Preis, Anzahl, Foto
+- Marktplatz mit Suche, Filtern und Sortierung
+- **Kaufanfragen** mit optionalem Preisvorschlag → Verkäufer nimmt an/lehnt ab,
+  Bestand wird automatisch reduziert, bei 0 → „verkauft“
+- Profil mit Kontaktinfo (z.B. Discord/WhatsApp) und Ort, öffentliche Verkäuferseite
+- Alles nur für eingeloggte Mitglieder sichtbar
+
+## Einrichtung (ca. 15 Minuten)
+
+### 1. Supabase-Projekt anlegen
+1. Auf <https://supabase.com> kostenlos registrieren → **New project** (Region z.B. Frankfurt).
+2. **SQL Editor** öffnen, den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) einfügen.
+   **Vorher** in Zeile ~16 `BITTE-AENDERN` durch euren eigenen Einladungscode ersetzen. → **Run**.
+3. **Authentication → Sign In / Providers → Email**: „Confirm email“ **ausschalten** (empfohlen).
+   Der kostenlose Supabase-Mailversand schafft nur wenige Mails pro Stunde – unter Freunden
+   reicht der Einladungscode als Schutz.
+4. **Project Settings → API**: `Project URL` und den `anon`/`publishable` Key kopieren.
+
+### 2. Lokal testen (optional)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # Werte aus Schritt 1.4 eintragen
+npm install
+npm run dev                  # → http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Auf Vercel veröffentlichen
+1. Projekt auf GitHub hochladen.
+2. Auf <https://vercel.com> → **Add New → Project** → Repo importieren.
+3. Unter **Environment Variables** eintragen:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. **Deploy**. Fertig – Link und Einladungscode an die Freunde schicken.
+5. In Supabase unter **Authentication → URL Configuration** die Vercel-Adresse als
+   **Site URL** eintragen (wichtig, falls ihr E-Mail-Bestätigung doch nutzt).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Gut zu wissen
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Einladungscode ändern:** im SQL Editor
+  `update private.settings set value = 'NEUER-CODE' where key = 'invite_code';`
+- **Supabase Free Tier:** 500 MB Datenbank, 1 GB Fotos – reicht für tausende Karten.
+  Projekte, die **7 Tage gar nicht benutzt** werden, pausiert Supabase; im Dashboard
+  mit einem Klick wieder starten.
+- **Bezahlung** läuft nicht über die Seite – das macht ihr bei der Übergabe (bar/PayPal Freunde).
+- Ein Mitglied entfernen: Supabase → Authentication → Users → User löschen
+  (seine Angebote werden mit gelöscht).
 
-## Learn More
+## Projektstruktur
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+supabase/schema.sql        Tabellen, Zugriffsregeln (RLS), Einladungscode, Foto-Speicher
+src/proxy.ts               Login-Pflicht für alle Seiten, Session-Erneuerung
+src/app/actions/           Server-Logik (Login, Angebote, Anfragen, Profil)
+src/app/page.tsx           Marktplatz mit Suche/Filter
+src/app/listing/[id]/      Kartendetails, Kaufanfrage, Bearbeiten
+src/app/sell/              Karte einstellen
+src/app/me/                Meine Angebote
+src/app/requests/          Ein- und ausgehende Kaufanfragen
+src/app/profile/           Eigenes Profil
+src/app/u/[username]/      Verkäuferseite
+```
