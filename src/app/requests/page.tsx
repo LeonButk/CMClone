@@ -44,12 +44,12 @@ export default async function RequestsPage() {
       <h1 className="text-2xl font-bold">Anfragen</h1>
 
       <Section
-        title="Eingehend – jemand will deine Karten"
+        title="Eingehend – Anfragen auf deine Karten"
         empty="Noch keine Anfragen für deine Karten."
         rows={incoming}
         render={(r) => (
           <>
-            <Person label="Käufer" p={r.buyer} />
+            <Person label="Von" p={r.buyer} />
             {r.status === "pending" && (
               <div className="flex gap-2">
                 <form action={acceptRequest}>
@@ -67,12 +67,12 @@ export default async function RequestsPage() {
       />
 
       <Section
-        title="Ausgehend – deine Kaufanfragen"
-        empty="Du hast noch keine Kaufanfragen gestellt."
+        title="Ausgehend – deine Anfragen"
+        empty="Du hast noch keine Anfragen gestellt."
         rows={outgoing}
         render={(r) => (
           <>
-            <Person label="Verkäufer" p={r.listing.seller} />
+            <Person label="Besitzer" p={r.listing.seller} />
             {r.status === "pending" && (
               <form action={cancelRequest}>
                 <input type="hidden" name="id" value={r.id} />
@@ -108,14 +108,14 @@ function Section({
             <div key={r.id} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <Link href={`/listing/${r.listing.id}`} className="font-semibold hover:text-pirate">
+                  <Link href={`/card/${r.listing.id}`} className="font-semibold hover:text-pirate">
                     {r.quantity}× {r.listing.card_name}
                   </Link>
                   {r.listing.card_code && (
                     <span className="ml-2 font-mono text-xs text-gray-500">{r.listing.card_code}</span>
                   )}
                   <p className="text-sm text-gray-600">
-                    Preis: {formatPrice(r.listing.price)} / Stück
+                    Wert: {r.listing.price != null ? `${formatPrice(r.listing.price)} / Stück` : "–"}
                     {r.offered_price !== null && (
                       <span className="ml-2 font-semibold text-pirate">
                         Vorschlag: {formatPrice(r.offered_price)} / Stück

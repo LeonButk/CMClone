@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = typeof sp.next === "string" ? sp.next : "/";
   const notice = sp.error === "confirm" ? "Der Link konnte nicht automatisch angemeldet werden. Falls deine E-Mail bestätigt wurde, melde dich einfach hier an." : undefined;
   return (
-    <AuthShell title="Willkommen zurück" subtitle="Melde dich an, um Karten zu kaufen und zu verkaufen.">
+    <AuthShell title="Willkommen zurück" subtitle="Melde dich an, um eure Sammlungen zu sehen.">
       <LoginForm next={next} notice={notice} />
       <p className="mt-5 text-center text-sm text-gray-600">
         Noch kein Account?{" "}

@@ -36,8 +36,8 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
   if (condition) query = query.eq("condition", condition);
   if (parallel) query = query.eq("is_parallel", true);
 
-  if (sort === "price_asc") query = query.order("price", { ascending: true });
-  else if (sort === "price_desc") query = query.order("price", { ascending: false });
+  if (sort === "price_asc") query = query.order("price", { ascending: true, nullsFirst: false });
+  else if (sort === "price_desc") query = query.order("price", { ascending: false, nullsFirst: false });
   else if (sort === "name") query = query.order("card_name", { ascending: true });
   else query = query.order("created_at", { ascending: false });
 
@@ -58,10 +58,10 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
     <div className="space-y-6">
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 px-6 py-8 text-white">
         <h1 className="text-2xl font-bold sm:text-3xl">
-          Marktplatz <span className="text-straw">unter Freunden</span>
+          Ausstellen <span className="text-straw">– eure Binder</span>
         </h1>
         <p className="mt-1 max-w-xl text-sm text-gray-300">
-          Keine Versand- und Servicegebühren – Karten finden, Anfrage schicken, persönlich übergeben.
+          Zeigt her, was ihr gezogen habt! Stöbert durch die Sammlungen eurer Freunde und schickt eine Anfrage, wenn euch eine Karte gefällt.
         </p>
 
         <form className="mt-5 grid gap-2 sm:grid-cols-[1fr_auto]" action="/">
@@ -105,7 +105,7 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" name="sold" value="1" defaultChecked={showSold} className="accent-straw" />
-              Verkaufte anzeigen
+              Vergebene anzeigen
             </label>
           </div>
         </form>
@@ -113,12 +113,12 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
 
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-600">
-          {total} {total === 1 ? "Angebot" : "Angebote"}
+          {total} {total === 1 ? "Karte" : "Karten"}
           {(q || rarity || language || condition || parallel) && (
             <Link href="/" className="ml-3 text-pirate hover:underline">Filter zurücksetzen</Link>
           )}
         </p>
-        <Link href="/sell" className="btn-primary">+ Karte verkaufen</Link>
+        <Link href="/add" className="btn-primary">+ Karte ausstellen</Link>
       </div>
 
       {error && (
@@ -130,7 +130,7 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
       {listings.length === 0 ? (
         <div className="card p-10 text-center text-gray-500">
           <p className="text-lg font-semibold text-gray-700">Keine Karten gefunden</p>
-          <p className="mt-1 text-sm">Sei der Erste und stelle eine Karte ein!</p>
+          <p className="mt-1 text-sm">Leg die erste Karte in deinen Binder!</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">

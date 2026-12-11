@@ -1,21 +1,33 @@
-# OP Market 🏴‍☠️
+# Flex Binder 🃏
 
-Ein kleiner Cardmarket für euren Freundeskreis: One Piece Karten einstellen, finden,
-Kaufanfrage schicken, persönlich übergeben – ohne Versand- und Servicegebühren.
+Eine private Sammlungs-Plattform für euren Freundeskreis: Zeigt eure One Piece Karten her,
+gebt ihnen einen Sammlerwert, schickt Anfragen auf Karten anderer und sagt, welche Karten
+euch noch fehlen.
 
 **Technik:** Next.js (Hosting auf Vercel) + Supabase (Datenbank, Logins, Kartenfotos).
 Beides ist für eure Größe kostenlos.
 
 ## Funktionen
 
-- Registrierung nur mit **Einladungscode** (wird in der Datenbank geprüft, nicht umgehbar)
-- Karten einstellen: Name, Kartennummer (z.B. OP05-119), Set, Seltenheit, Zustand
-  (MT/NM/EX/GD/LP/PL/PO wie bei Cardmarket), Sprache, Parallel/Alt Art, Preis, Anzahl, Foto
-- Marktplatz mit Suche, Filtern und Sortierung
-- **Kaufanfragen** mit optionalem Preisvorschlag → Verkäufer nimmt an/lehnt ab,
-  Bestand wird automatisch reduziert, bei 0 → „verkauft“
-- Profil mit Kontaktinfo (z.B. Discord/WhatsApp) und Ort, öffentliche Verkäuferseite
+- **Ausstellen:** alle Binder eurer Freunde mit Suche, Filtern und Sortierung
+- **Ich suche:** Suchanzeigen („diese Karte fehlt mir noch“) mit optionalem Wunschwert.
+  Auf der Suche werden passende Karten aus den Bindern angezeigt, und auf einer Karte steht,
+  wie viele Leute sie suchen. „Ich hab sie“ legt die Karte vorausgefüllt in den eigenen Binder.
+- **Mein Binder:** eigene Karten mit Name, Kartennummer (z.B. OP05-119), Set, Seltenheit,
+  Zustand (MT/NM/EX/GD/LP/PL/PO), Sprache, Parallel/Alt Art, optionalem Wert, Anzahl, Foto
+- **Fotos:** hochladen, mit dem Handy aufnehmen, hineinziehen oder mit **Strg+V** direkt
+  aus der Zwischenablage einfügen (z.B. „Bild kopieren“ im Browser)
+- **Anfragen** auf Karten mit optionalem Wertvorschlag → Besitzer nimmt an/lehnt ab,
+  die Anzahl wird automatisch reduziert, bei 0 → „vergeben“
+- Registrierung nur mit **Einladungscode** (wird in der Datenbank geprüft)
+- Profil mit Kontaktinfo und Ort, öffentliche Binder-Seite pro Person
 - Alles nur für eingeloggte Mitglieder sichtbar
+
+## Update von „OP Market“
+
+Wer das alte Schema schon ausgeführt hat: einfach die **aktuelle** `supabase/schema.sql`
+noch einmal komplett im SQL Editor ausführen. Das ist unschädlich – bestehende Daten und
+der Einladungscode bleiben erhalten, neu dazu kommt die Tabelle für „Ich suche“.
 
 ## Einrichtung (ca. 15 Minuten)
 
@@ -52,21 +64,23 @@ npm run dev                  # → http://localhost:3000
 - **Supabase Free Tier:** 500 MB Datenbank, 1 GB Fotos – reicht für tausende Karten.
   Projekte, die **7 Tage gar nicht benutzt** werden, pausiert Supabase; im Dashboard
   mit einem Klick wieder starten.
-- **Bezahlung** läuft nicht über die Seite – das macht ihr bei der Übergabe (bar/PayPal Freunde).
+- Die Seite wickelt **keine Zahlungen** ab. Was ihr nach einer Anfrage untereinander ausmacht, ist eure Sache.
 - Ein Mitglied entfernen: Supabase → Authentication → Users → User löschen
-  (seine Angebote werden mit gelöscht).
+  (seine Karten und Suchen werden mit gelöscht).
 
 ## Projektstruktur
 
 ```
-supabase/schema.sql        Tabellen, Zugriffsregeln (RLS), Einladungscode, Foto-Speicher
+supabase/schema.sql        Tabellen, Zugriffsregeln (RLS), Einladungscode, Foto-Speicher (mehrfach ausführbar)
 src/proxy.ts               Login-Pflicht für alle Seiten, Session-Erneuerung
-src/app/actions/           Server-Logik (Login, Angebote, Anfragen, Profil)
-src/app/page.tsx           Marktplatz mit Suche/Filter
-src/app/listing/[id]/      Kartendetails, Kaufanfrage, Bearbeiten
-src/app/sell/              Karte einstellen
-src/app/me/                Meine Angebote
-src/app/requests/          Ein- und ausgehende Kaufanfragen
+src/app/actions/           Server-Logik (Login, Karten, Suchen, Anfragen, Profil)
+src/app/page.tsx           „Ausstellen“ mit Suche/Filter
+src/app/card/[id]/         Kartendetails, Anfrage, Bearbeiten
+src/app/add/               Karte ausstellen
+src/app/binder/            Mein Binder
+src/app/wanted/            „Ich suche“ (Liste, Detail mit Treffern, neu, bearbeiten)
+src/app/requests/          Ein- und ausgehende Anfragen
+src/components/image-picker.tsx  Foto-Upload inkl. Zwischenablage
 src/app/profile/           Eigenes Profil
 src/app/u/[username]/      Verkäuferseite
 ```

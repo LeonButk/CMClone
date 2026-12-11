@@ -6,7 +6,7 @@ export const metadata = { title: "Registrieren" };
 
 export default function SignupPage() {
   return (
-    <AuthShell title="Crew beitreten" subtitle="Nur mit Einladungscode – OP Market ist nur für unseren Freundeskreis.">
+    <AuthShell title="Crew beitreten" subtitle="Nur mit Einladungscode – Flex Binder ist nur für unseren Freundeskreis.">
       <SignupForm />
       <p className="mt-5 text-center text-sm text-gray-600">
         Schon registriert?{" "}

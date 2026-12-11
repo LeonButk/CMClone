@@ -5,9 +5,9 @@ import { updateListing } from "@/app/actions/listings";
 import { ListingForm } from "@/components/listing-form";
 import type { Listing } from "@/lib/types";
 
-export const metadata = { title: "Angebot bearbeiten" };
+export const metadata = { title: "Karte bearbeiten" };
 
-export default async function EditListingPage({ params }: PageProps<"/listing/[id]/edit">) {
+export default async function EditCardPage({ params }: PageProps<"/card/[id]/edit">) {
   const { id } = await params;
   const user = await requireUser();
   const supabase = await createClient();
@@ -21,7 +21,7 @@ export default async function EditListingPage({ params }: PageProps<"/listing/[i
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Angebot bearbeiten</h1>
+      <h1 className="text-2xl font-bold">Karte bearbeiten</h1>
       <div className="card p-5 sm:p-6">
         <ListingForm userId={user.id} listing={listing} action={updateListing} />
       </div>

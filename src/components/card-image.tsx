@@ -18,7 +18,7 @@ export function CardImage({
       >
         <div className="px-3">
           <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full border-2 border-straw/60 text-xs font-black text-straw/80">
-            OP
+            FB
           </div>
           <p className="line-clamp-3 text-xs font-medium text-gray-300">{alt}</p>
         </div>

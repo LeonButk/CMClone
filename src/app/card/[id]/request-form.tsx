@@ -16,16 +16,16 @@ export function RequestForm({ listingId, maxQuantity }: { listingId: number; max
           <input id="quantity" name="quantity" type="number" min={1} max={maxQuantity} defaultValue={1} className="input" />
         </div>
         <div>
-          <label className="label" htmlFor="offered_price">Preisvorschlag (€)</label>
+          <label className="label" htmlFor="offered_price">Wertvorschlag (€)</label>
           <input id="offered_price" name="offered_price" inputMode="decimal" placeholder="optional" className="input" />
         </div>
       </div>
       <div>
         <label className="label" htmlFor="message">Nachricht</label>
-        <textarea id="message" name="message" rows={2} maxLength={500} className="input" placeholder="z.B. Kann ich sie Freitag beim Spieleabend abholen?" />
+        <textarea id="message" name="message" rows={2} maxLength={500} className="input" placeholder="z.B. Die fehlt mir noch – würdest du sie hergeben oder tauschen?" />
       </div>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Wird gesendet…">Kaufanfrage senden</SubmitButton>
+      <SubmitButton pendingText="Wird gesendet…">Anfrage senden</SubmitButton>
     </form>
   );
 }

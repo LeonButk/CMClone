@@ -17,7 +17,7 @@ export type Listing = {
   language: string;
   condition: string;
   is_parallel: boolean;
-  price: number;
+  price: number | null;
   quantity: number;
   comment: string | null;
   image_path: string | null;
@@ -42,3 +42,25 @@ export type PurchaseRequest = {
 };
 
 export type ActionState = { error?: string; success?: string } | undefined;
+
+export type WantedCard = {
+  id: number;
+  user_id: string;
+  card_name: string;
+  card_code: string | null;
+  set_name: string | null;
+  rarity: string | null;
+  language: string | null;
+  min_condition: string | null;
+  is_parallel: boolean;
+  max_value: number | null;
+  quantity: number;
+  comment: string | null;
+  image_path: string | null;
+  status: "active" | "found";
+  created_at: string;
+};
+
+export type WantedWithUser = WantedCard & {
+  user: Pick<Profile, "id" | "username" | "display_name" | "city" | "contact"> | null;
+};

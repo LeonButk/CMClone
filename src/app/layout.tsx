@@ -7,8 +7,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "OP Market", template: "%s · OP Market" },
-  description: "One Piece Karten unter Freunden kaufen und verkaufen.",
+  title: { default: "Flex Binder", template: "%s · Flex Binder" },
+  description: "Zeigt euch gegenseitig eure One Piece Kartensammlungen.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
         <footer className="py-6 text-center text-xs text-gray-400">
-          OP Market · nur unter Freunden · Bezahlung &amp; Übergabe regelt ihr selbst
+          Flex Binder · private Sammlungs-Plattform unter Freunden · keine Verkaufsplattform – angegebene Werte sind persönliche Sammlerwerte
         </footer>
       </body>
     </html>

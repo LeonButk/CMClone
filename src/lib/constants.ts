@@ -33,8 +33,8 @@ export const CONDITIONS = [
 
 export const SORTS = [
   { value: "new", label: "Neueste zuerst" },
-  { value: "price_asc", label: "Preis aufsteigend" },
-  { value: "price_desc", label: "Preis absteigend" },
+  { value: "price_asc", label: "Wert aufsteigend" },
+  { value: "price_desc", label: "Wert absteigend" },
   { value: "name", label: "Name A–Z" },
 ] as const;
 

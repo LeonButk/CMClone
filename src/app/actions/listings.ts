@@ -24,7 +24,7 @@ function parseListing(formData: FormData, userId: string) {
   const image_path = opt(formData.get("image_path"));
 
   if (!card_name) return { error: "Bitte gib den Kartennamen an." };
-  if (price === null || Number.isNaN(price)) return { error: "Bitte gib einen gültigen Preis an." };
+  if (Number.isNaN(price)) return { error: "Bitte gib einen gültigen Wert an (oder lass das Feld leer)." };
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999)
     return { error: "Die Anzahl muss zwischen 1 und 999 liegen." };
   if (rarity && !inList(RARITIES, rarity)) return { error: "Ungültige Seltenheit." };
@@ -63,7 +63,7 @@ export async function createListing(_: ActionState, formData: FormData): Promise
   if (error) return { error: `Speichern fehlgeschlagen: ${error.message}` };
 
   revalidatePath("/");
-  redirect(`/listing/${data.id}`);
+  redirect(`/card/${data.id}`);
 }
 
 export async function updateListing(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -79,7 +79,7 @@ export async function updateListing(_: ActionState, formData: FormData): Promise
     .eq("id", id)
     .eq("seller_id", user.id)
     .single();
-  if (!old) return { error: "Angebot nicht gefunden." };
+  if (!old) return { error: "Karte nicht gefunden." };
 
   const { error } = await supabase
     .from("listings")
@@ -93,7 +93,7 @@ export async function updateListing(_: ActionState, formData: FormData): Promise
   }
 
   revalidatePath("/");
-  redirect(`/listing/${id}`);
+  redirect(`/card/${id}`);
 }
 
 export async function deleteListing(formData: FormData) {
@@ -111,7 +111,7 @@ export async function deleteListing(formData: FormData) {
   if (old?.image_path) await supabase.storage.from("card-images").remove([old.image_path]);
 
   revalidatePath("/");
-  redirect("/me");
+  redirect("/binder");
 }
 
 export async function setListingStatus(formData: FormData) {
@@ -122,11 +122,11 @@ export async function setListingStatus(formData: FormData) {
 
   const update: { status: string; quantity?: number } = { status };
   if (status === "active") {
-    // Wieder aktivieren: mindestens 1 Stück
+    // Wieder ausstellen: mindestens 1 Stück
     const { data } = await supabase.from("listings").select("quantity").eq("id", id).single();
     if (data && data.quantity < 1) update.quantity = 1;
   }
   await supabase.from("listings").update(update).eq("id", id).eq("seller_id", user.id);
-  revalidatePath("/me");
-  revalidatePath(`/listing/${id}`);
+  revalidatePath("/binder");
+  revalidatePath(`/card/${id}`);
 }

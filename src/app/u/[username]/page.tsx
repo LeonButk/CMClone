@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
-import type { ListingWithSeller, Profile } from "@/lib/types";
+import type { ListingWithSeller, Profile, WantedWithUser } from "@/lib/types";
 import { ListingCard } from "@/components/listing-card";
+import { WantedCardTile } from "@/components/wanted-card";
 
 export default async function UserPage({ params }: PageProps<"/u/[username]">) {
   const { username } = await params;
@@ -22,6 +23,14 @@ export default async function UserPage({ params }: PageProps<"/u/[username]">) {
     .order("created_at", { ascending: false });
   const listings = (data ?? []) as ListingWithSeller[];
 
+  const { data: wantedData } = await supabase
+    .from("wanted_cards")
+    .select("*, user:profiles(id, username, display_name, city, contact)")
+    .eq("user_id", profile.id)
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
+  const wanted = (wantedData ?? []) as WantedWithUser[];
+
   return (
     <div className="space-y-6">
       <div className="card flex flex-wrap items-center gap-4 p-5">
@@ -38,15 +47,26 @@ export default async function UserPage({ params }: PageProps<"/u/[username]">) {
         </div>
       </div>
 
-      <h2 className="text-lg font-semibold">Aktive Angebote ({listings.length})</h2>
+      <h2 className="text-lg font-semibold">Binder ({listings.length})</h2>
       {listings.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-gray-500">Gerade keine Karten im Angebot.</div>
+        <div className="card p-8 text-center text-sm text-gray-500">Noch keine Karten ausgestellt.</div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {listings.map((l) => (
             <ListingCard key={l.id} listing={l} />
           ))}
         </div>
+      )}
+
+      {wanted.length > 0 && (
+        <>
+          <h2 className="text-lg font-semibold">Sucht noch ({wanted.length})</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {wanted.map((w) => (
+              <WantedCardTile key={w.id} wanted={w} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

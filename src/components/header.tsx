@@ -19,9 +19,9 @@ export async function Header() {
   }
 
   const links = [
-    { href: "/", label: "Marktplatz" },
-    { href: "/sell", label: "Verkaufen" },
-    { href: "/me", label: "Meine Angebote" },
+    { href: "/", label: "Ausstellen" },
+    { href: "/wanted", label: "Ich suche" },
+    { href: "/binder", label: "Mein Binder" },
     { href: "/requests", label: "Anfragen", badge: openRequests },
   ];
 
@@ -30,10 +30,10 @@ export async function Header() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-straw text-sm font-black text-navy-950">
-            OP
+            FB
           </span>
           <span className="text-lg">
-            OP <span className="text-straw">Market</span>
+            Flex <span className="text-straw">Binder</span>
           </span>
         </Link>
 

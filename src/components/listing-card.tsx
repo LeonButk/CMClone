@@ -8,14 +8,14 @@ export function ListingCard({ listing }: { listing: ListingWithSeller }) {
   const sold = listing.status === "sold";
   return (
     <Link
-      href={`/listing/${listing.id}`}
+      href={`/card/${listing.id}`}
       className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="relative">
         <CardImage path={listing.image_path} alt={listing.card_name} />
         {sold && (
           <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-black uppercase tracking-widest text-white">
-            Verkauft
+            Vergeben
           </span>
         )}
       </div>
@@ -33,7 +33,9 @@ export function ListingCard({ listing }: { listing: ListingWithSeller }) {
           <p className="font-mono text-xs text-gray-500">{listing.card_code}</p>
         )}
         <div className="mt-auto flex items-end justify-between pt-1">
-          <span className="text-lg font-bold text-navy-900">{formatPrice(listing.price)}</span>
+          <span className="text-lg font-bold text-navy-900">
+            {listing.price != null ? formatPrice(listing.price) : <span className="text-sm font-medium text-gray-400">ohne Wert</span>}
+          </span>
           <span className="text-xs text-gray-500">
             {listing.quantity > 1 ? `${listing.quantity}× · ` : ""}@{listing.seller?.username}
           </span>

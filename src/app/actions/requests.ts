@@ -14,7 +14,7 @@ export async function createRequest(_: ActionState, formData: FormData): Promise
   const message = String(formData.get("message") ?? "").trim() || null;
 
   if (!Number.isInteger(quantity) || quantity < 1) return { error: "Ungültige Anzahl." };
-  if (Number.isNaN(offered_price)) return { error: "Ungültiger Preisvorschlag." };
+  if (Number.isNaN(offered_price)) return { error: "Ungültiger Wertvorschlag." };
 
   const supabase = await createClient();
   const { count } = await supabase
@@ -35,7 +35,7 @@ export async function createRequest(_: ActionState, formData: FormData): Promise
   if (error) return { error: "Anfrage konnte nicht gesendet werden (evtl. nicht mehr verfügbar)." };
 
   revalidatePath("/requests");
-  return { success: "Anfrage gesendet! Der Verkäufer sieht sie unter „Anfragen“." };
+  return { success: "Anfrage gesendet! Der Besitzer sieht sie unter „Anfragen“." };
 }
 
 async function callRpc(fn: "accept_request" | "decline_request" | "cancel_request", formData: FormData) {
@@ -43,7 +43,7 @@ async function callRpc(fn: "accept_request" | "decline_request" | "cancel_reques
   const supabase = await createClient();
   await supabase.rpc(fn, { request_id: Number(formData.get("id")) });
   revalidatePath("/requests");
-  revalidatePath("/me");
+  revalidatePath("/binder");
 }
 
 export async function acceptRequest(formData: FormData) {
