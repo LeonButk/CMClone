@@ -4,11 +4,12 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, LANGUAGES, RARITIES, labelOf } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
-import type { ListingWithSeller, WantedWithUser } from "@/lib/types";
+import type { Listing, ListingWithSeller, WantedWithUser } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
 import { ListingCard } from "@/components/listing-card";
 import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "@/components/badges";
 import { deleteWanted, setWantedStatus } from "@/app/actions/wanted";
+import { OfferForm } from "./offer-form";
 
 export default async function WantedDetailPage({ params }: PageProps<"/wanted/[id]">) {
   const { id } = await params;
@@ -39,14 +40,44 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
   const { data: matchData } = await match;
   const matches = (matchData ?? []) as ListingWithSeller[];
 
-  const prefill = new URLSearchParams({
-    card_name: wanted.card_name,
-    ...(wanted.card_code && { card_code: wanted.card_code }),
-    ...(wanted.set_name && { set_name: wanted.set_name }),
-    ...(wanted.rarity && { rarity: wanted.rarity }),
-    ...(wanted.language && { language: wanted.language }),
-    ...(wanted.is_parallel && { is_parallel: "1" }),
-  });
+  // Für das Angebotsformular: eigene Binder-Karten (passende zuerst) und ob schon ein Angebot offen ist
+  let myCards: (Listing & { matches: boolean })[] = [];
+  let pendingMine = 0;
+  let openOffers = 0;
+  if (isOwner) {
+    const { count } = await supabase
+      .from("wanted_offers")
+      .select("id", { count: "exact", head: true })
+      .eq("wanted_id", wanted.id)
+      .eq("status", "pending");
+    openOffers = count ?? 0;
+  } else {
+    const [{ data: mine }, { count }] = await Promise.all([
+      supabase
+        .from("listings")
+        .select("*")
+        .eq("seller_id", user.id)
+        .eq("status", "active")
+        .order("card_name")
+        .limit(300),
+      supabase
+        .from("wanted_offers")
+        .select("id", { count: "exact", head: true })
+        .eq("wanted_id", wanted.id)
+        .eq("offerer_id", user.id)
+        .eq("status", "pending"),
+    ]);
+    const name = wanted.card_name.toLowerCase();
+    myCards = ((mine ?? []) as Listing[])
+      .map((c) => ({
+        ...c,
+        matches: wanted.card_code
+          ? c.card_code === wanted.card_code
+          : c.card_name.toLowerCase().includes(name),
+      }))
+      .sort((a, b) => Number(b.matches) - Number(a.matches));
+    pendingMine = count ?? 0;
+  }
 
   const rows: [string, React.ReactNode][] = [
     ["Kartennummer", wanted.card_code ? <span className="font-mono">{wanted.card_code}</span> : "–"],
@@ -120,21 +151,32 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
                 <input type="hidden" name="id" value={wanted.id} />
                 <button className="btn border border-red-200 bg-white text-red-600 hover:bg-red-50">Löschen</button>
               </form>
+              <Link href="/requests" className="btn-secondary ml-auto">
+                {openOffers > 0 ? `${openOffers} ${openOffers === 1 ? "offenes Angebot" : "offene Angebote"} ansehen` : "Angebote ansehen"}
+              </Link>
+            </div>
+          ) : found ? (
+            <div className="card p-5 text-sm text-gray-600">Diese Karte wurde schon gefunden.</div>
+          ) : pendingMine ? (
+            <div className="card p-5 text-sm text-gray-600">
+              Du hast bereits ein offenes Angebot auf diese Suche.{" "}
+              <Link href="/requests" className="font-semibold text-pirate hover:underline">Zu meinen Angeboten</Link>
             </div>
           ) : (
-            !found && (
-              <div className="card p-5">
-                <h2 className="font-semibold">Du hast diese Karte?</h2>
-                <p className="mt-1 text-sm text-gray-600">
-                  Melde dich bei @{wanted.user?.username}
-                  {wanted.user?.contact ? ` (${wanted.user.contact})` : ""} – oder leg sie in deinen Binder,
-                  dann kann die Person dir direkt eine Anfrage schicken.
-                </p>
-                <Link href={`/add?${prefill.toString()}`} className="btn-primary mt-3">
-                  Ich hab sie – in meinen Binder legen
-                </Link>
-              </div>
-            )
+            <div className="card p-5">
+              <h2 className="mb-3 font-semibold">Du hast diese Karte? Schick ein Angebot</h2>
+              <OfferForm
+                wantedId={wanted.id}
+                maxQuantity={wanted.quantity}
+                defaultLanguage={wanted.language}
+                parallelRequired={wanted.is_parallel}
+                myCards={myCards}
+              />
+              <p className="mt-3 text-xs text-gray-500">
+                @{wanted.user?.username} sieht dein Angebot unter „Anfragen“ und kann es annehmen. Alles Weitere
+                klärt ihr direkt untereinander.
+              </p>
+            </div>
           )}
         </div>
       </div>

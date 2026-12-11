@@ -10,12 +10,19 @@ export async function Header() {
   let openRequests = 0;
   if (user) {
     const supabase = await createClient();
-    const { count } = await supabase
-      .from("purchase_requests")
-      .select("id, listings!inner(seller_id)", { count: "exact", head: true })
-      .eq("status", "pending")
-      .eq("listings.seller_id", user.id);
-    openRequests = count ?? 0;
+    const [{ count: requests }, { count: offers }] = await Promise.all([
+      supabase
+        .from("purchase_requests")
+        .select("id, listings!inner(seller_id)", { count: "exact", head: true })
+        .eq("status", "pending")
+        .eq("listings.seller_id", user.id),
+      supabase
+        .from("wanted_offers")
+        .select("id, wanted_cards!inner(user_id)", { count: "exact", head: true })
+        .eq("status", "pending")
+        .eq("wanted_cards.user_id", user.id),
+    ]);
+    openRequests = (requests ?? 0) + (offers ?? 0);
   }
 
   const links = [

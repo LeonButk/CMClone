@@ -65,3 +65,19 @@ export type WantedCard = {
 export type WantedWithUser = WantedCard & {
   user: Pick<Profile, "id" | "username" | "display_name" | "city" | "contact"> | null;
 };
+
+export type WantedOffer = {
+  id: number;
+  wanted_id: number;
+  offerer_id: string;
+  listing_id: number | null;
+  quantity: number;
+  condition: string | null;
+  language: string | null;
+  is_parallel: boolean;
+  offered_value: number | null;
+  message: string | null;
+  status: "pending" | "accepted" | "declined" | "cancelled";
+  created_at: string;
+  updated_at: string;
+};

@@ -12,7 +12,10 @@ Beides ist für eure Größe kostenlos.
 - **Ausstellen:** alle Binder eurer Freunde mit Suche, Filtern und Sortierung
 - **Ich suche:** Suchanzeigen („diese Karte fehlt mir noch“) mit optionalem Wunschwert.
   Auf der Suche werden passende Karten aus den Bindern angezeigt, und auf einer Karte steht,
-  wie viele Leute sie suchen. „Ich hab sie“ legt die Karte vorausgefüllt in den eigenen Binder.
+  wie viele Leute sie suchen.
+- **Angebote auf Suchen:** Wer eine gesuchte Karte hat, schickt direkt auf der Suchanzeige ein
+  Angebot (Zustand, Sprache, Anzahl, Wert, Nachricht, optional eine Karte aus dem eigenen Binder).
+  Die suchende Person nimmt an oder lehnt ab; die gesuchte Anzahl sinkt, bei 0 → „gefunden“.
 - **Mein Binder:** eigene Karten mit Name, Kartennummer (z.B. OP05-119), Set, Seltenheit,
   Zustand (MT/NM/EX/GD/LP/PL/PO), Sprache, Parallel/Alt Art, optionalem Wert, Anzahl, Foto
 - **Fotos:** hochladen, mit dem Handy aufnehmen, hineinziehen oder mit **Strg+V** direkt
@@ -65,7 +68,7 @@ npm run dev                  # → http://localhost:3000
   Projekte, die **7 Tage gar nicht benutzt** werden, pausiert Supabase; im Dashboard
   mit einem Klick wieder starten.
 - Die Seite wickelt **keine Zahlungen** ab. Was ihr nach einer Anfrage untereinander ausmacht, ist eure Sache.
-- **Aufräumen:** Erledigte Anfragen (angenommen/abgelehnt/zurückgezogen) löscht die Datenbank
+- **Aufräumen:** Erledigte Anfragen und Angebote (angenommen/abgelehnt/zurückgezogen) löscht die Datenbank
   30 Tage nach der letzten Statusänderung automatisch (täglicher Job um 03:17 UTC über pg_cron).
   Kontrolle im SQL Editor: `select * from cron.job_run_details order by start_time desc limit 5;`
 - Ein Mitglied entfernen: Supabase → Authentication → Users → User löschen
