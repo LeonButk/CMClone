@@ -17,6 +17,7 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
+    if (error.code === "user_banned") return { error: "Dieser Account wurde gesperrt." };
     if (error.code === "email_not_confirmed")
       return { error: "Bitte bestätige zuerst deine E-Mail-Adresse (Link im Postfach)." };
     return { error: "E-Mail oder Passwort ist falsch." };

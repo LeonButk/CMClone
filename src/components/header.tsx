@@ -8,7 +8,7 @@ export async function Header() {
   const user = await getCurrentUser();
 
   let openRequests = 0;
-  if (user) {
+  if (user && !user.ban) {
     const supabase = await createClient();
     const [{ count: requests }, { count: offers }] = await Promise.all([
       supabase
@@ -30,6 +30,7 @@ export async function Header() {
     { href: "/wanted", label: "Ich suche" },
     { href: "/binder", label: "Mein Binder" },
     { href: "/requests", label: "Anfragen", badge: openRequests },
+    ...(user?.profile?.is_admin && !user.ban ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
   return (
@@ -44,7 +45,15 @@ export async function Header() {
           </span>
         </Link>
 
-        {user && (
+        {user && user.ban && (
+          <form action={logout} className="ml-auto">
+            <button className="rounded-md px-3 py-1.5 text-sm text-gray-400 hover:bg-white/10 hover:text-white">
+              Abmelden
+            </button>
+          </form>
+        )}
+
+        {user && !user.ban && (
           <>
             <nav className="hidden flex-1 items-center gap-1 md:flex">
               {links.map((l) => (

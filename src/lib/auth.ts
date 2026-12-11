@@ -17,11 +17,24 @@ export const getCurrentUser = cache(async () => {
     .eq("id", userId)
     .single<Profile>();
 
-  return { id: userId, email: data.claims.email as string | undefined, profile };
+  const { data: ban } = await supabase
+    .from("user_bans")
+    .select("reason, banned_at")
+    .eq("user_id", userId)
+    .maybeSingle<{ reason: string | null; banned_at: string }>();
+
+  return { id: userId, email: data.claims.email as string | undefined, profile, ban };
 });
 
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  return user;
+}
+
+/** Nur für Admins – alle anderen landen auf der Startseite. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (!user.profile?.is_admin || user.ban) redirect("/");
   return user;
 }

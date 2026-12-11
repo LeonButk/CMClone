@@ -23,6 +23,9 @@ Beides ist für eure Größe kostenlos.
 - **Anfragen** auf Karten mit optionalem Wertvorschlag → Besitzer nimmt an/lehnt ab,
   die Anzahl wird automatisch reduziert, bei 0 → „vergeben“
 - Registrierung nur mit **Einladungscode** (wird in der Datenbank geprüft)
+- **Admin-Dashboard** (`/admin`): Übersicht, alle Nutzer mit E-Mail und letztem Login,
+  alle Anfragen und Angebote, alle Karten und Suchen (mit Löschen), Accounts sperren/entsperren,
+  Einladungscode anzeigen und neu erzeugen
 - Profil mit Kontaktinfo und Ort, öffentliche Binder-Seite pro Person
 - Alles nur für eingeloggte Mitglieder sichtbar
 
@@ -60,9 +63,25 @@ npm run dev                  # → http://localhost:3000
 5. In Supabase unter **Authentication → URL Configuration** die Vercel-Adresse als
    **Site URL** eintragen (wichtig, falls ihr E-Mail-Bestätigung doch nutzt).
 
+## Admin werden
+
+Nach dem Ausführen von `schema.sql` im SQL Editor (Benutzernamen anpassen):
+
+```sql
+update public.profiles set is_admin = true where username = 'DEIN_NAME';
+```
+
+Danach erscheint im Menü der Punkt **Admin**. Nur über diesen SQL-Befehl kann jemand Admin werden.
+
+**Sperren** wirkt sofort: Gesperrte sehen nur noch einen Hinweis, können nichts mehr anlegen,
+ihre Karten und Suchen sind für andere unsichtbar, offene Anfragen/Angebote werden beendet.
+Zusätzlich wird – sofern Supabase es erlaubt – der Login gesperrt. Damit sich niemand mit
+einer neuen E-Mail wieder registriert: im Dashboard einen **neuen Einladungscode** erzeugen
+und nur an die anderen weitergeben.
+
 ## Gut zu wissen
 
-- **Einladungscode ändern:** im SQL Editor
+- **Einladungscode ändern:** im Admin-Dashboard per Klick, oder im SQL Editor
   `update private.settings set value = 'NEUER-CODE' where key = 'invite_code';`
 - **Supabase Free Tier:** 500 MB Datenbank, 1 GB Fotos – reicht für tausende Karten.
   Projekte, die **7 Tage gar nicht benutzt** werden, pausiert Supabase; im Dashboard
@@ -85,7 +104,8 @@ src/app/card/[id]/         Kartendetails, Anfrage, Bearbeiten
 src/app/add/               Karte ausstellen
 src/app/binder/            Mein Binder
 src/app/wanted/            „Ich suche“ (Liste, Detail mit Treffern, neu, bearbeiten)
-src/app/requests/          Ein- und ausgehende Anfragen
+src/app/requests/          Ein- und ausgehende Anfragen und Angebote
+src/app/admin/             Admin-Dashboard
 src/components/image-picker.tsx  Foto-Upload inkl. Zwischenablage
 src/app/profile/           Eigenes Profil
 src/app/u/[username]/      Verkäuferseite

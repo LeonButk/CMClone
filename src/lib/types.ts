@@ -4,6 +4,7 @@ export type Profile = {
   display_name: string | null;
   contact: string | null;
   city: string | null;
+  is_admin: boolean;
   created_at: string;
 };
 
@@ -80,4 +81,20 @@ export type WantedOffer = {
   status: "pending" | "accepted" | "declined" | "cancelled";
   created_at: string;
   updated_at: string;
+};
+
+export type AdminUser = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  email: string | null;
+  is_admin: boolean;
+  created_at: string;
+  last_sign_in_at: string | null;
+  banned_at: string | null;
+  ban_reason: string | null;
+  cards: number;
+  wanted: number;
+  requests: number;
+  offers: number;
 };
