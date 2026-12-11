@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { CONDITIONS, LANGUAGES } from "@/lib/constants";
@@ -59,9 +60,10 @@ export async function createOffer(_: ActionState, formData: FormData): Promise<A
 async function callRpc(fn: "accept_offer" | "decline_offer" | "cancel_offer", formData: FormData) {
   await requireUser();
   const supabase = await createClient();
-  await supabase.rpc(fn, { offer_id: Number(formData.get("id")) });
+  const { error } = await supabase.rpc(fn, { offer_id: Number(formData.get("id")) });
   revalidatePath("/requests");
   revalidatePath("/wanted");
+  if (error) redirect(`/requests?error=${encodeURIComponent(error.message)}`);
 }
 
 export async function acceptOffer(formData: FormData) {

@@ -16,6 +16,10 @@ type RequestRow = PurchaseRequest & {
     seller: Person;
   };
   buyer: Person;
+  trade: Pick<
+    Listing,
+    "id" | "card_name" | "card_code" | "condition" | "language" | "is_parallel" | "price" | "quantity" | "status"
+  > | null;
 };
 
 type OfferRow = WantedOffer & {
@@ -30,6 +34,7 @@ type Status = PurchaseRequest["status"];
 type Entry = {
   key: string;
   kind: "request" | "offer";
+  isTrade?: boolean;
   id: number;
   href: string;
   title: string;
@@ -53,7 +58,9 @@ const STATUS: Record<Status, { label: string; cls: string }> = {
 const deleteDate = (iso: string) =>
   new Date(new Date(iso).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: PageProps<"/requests">) {
+  const sp = await searchParams;
+  const errorMsg = typeof sp.error === "string" ? sp.error : null;
   const user = await requireUser();
   const supabase = await createClient();
 
@@ -62,8 +69,9 @@ export default async function RequestsPage() {
       .from("purchase_requests")
       .select(
         `*,
-         listing:listings!inner(id, card_name, card_code, price, quantity, seller_id, status,
+         listing:listings!listing_id!inner(id, card_name, card_code, price, quantity, seller_id, status,
            seller:profiles(username, display_name, contact)),
+         trade:listings!trade_listing_id(id, card_name, card_code, condition, language, is_parallel, price, quantity, status),
          buyer:profiles(username, display_name, contact)`,
       )
       .order("created_at", { ascending: false })
@@ -86,11 +94,39 @@ export default async function RequestsPage() {
     return {
       key: `r${r.id}`,
       kind: "request",
+      isTrade: r.is_trade,
       id: r.id,
       href: `/card/${r.listing.id}`,
       title: `${r.quantity}× ${r.listing.card_name}`,
       code: r.listing.card_code,
-      details: (
+      details: r.is_trade ? (
+        <>
+          <span className="font-semibold text-sky-700">
+            Tausch gegen{" "}
+            {r.trade ? (
+              <Link href={`/card/${r.trade.id}`} className="underline hover:text-pirate">
+                {r.trade_quantity}× {r.trade.card_name}
+              </Link>
+            ) : (
+              "eine inzwischen gelöschte Karte"
+            )}
+          </span>
+          {r.trade && (
+            <span className="ml-1 text-gray-500">
+              ({[r.trade.card_code, r.trade.condition, r.trade.language, r.trade.is_parallel && "Parallel"]
+                .filter(Boolean)
+                .join(" · ")}
+              {r.trade.price != null ? ` · Wert ${formatPrice(r.trade.price)}` : ""})
+            </span>
+          )}
+          {r.status === "pending" && r.trade && (r.trade.status !== "active" || r.trade.quantity < r.trade_quantity) && (
+            <span className="ml-2 font-semibold text-red-600">⚠ Tauschkarte nicht mehr verfügbar</span>
+          )}
+          <span className="ml-2 text-gray-500">
+            · Wert der gewünschten Karte: {r.listing.price != null ? formatPrice(r.listing.price) : "–"}
+          </span>
+        </>
+      ) : (
         <>
           Wert: {r.listing.price != null ? `${formatPrice(r.listing.price)} / Stück` : "–"}
           {r.offered_price !== null && (
@@ -155,10 +191,15 @@ export default async function RequestsPage() {
       <div>
         <h1 className="text-2xl font-bold">Anfragen &amp; Angebote</h1>
         <p className="text-sm text-gray-500">
-          <b>Anfrage</b> = jemand interessiert sich für eine Karte aus einem Binder. <b>Angebot</b> = jemand hat
-          eine Karte, die gesucht wird. Erledigte Einträge werden nach 30 Tagen automatisch gelöscht.
+          <b>Anfrage</b> = jemand interessiert sich für eine Karte aus einem Binder. <b>Tausch</b> = jemand bietet
+          dafür eine Karte aus dem eigenen Binder. <b>Angebot</b> = jemand hat eine Karte, die gesucht wird. Erledigte
+          Einträge werden nach 30 Tagen automatisch gelöscht.
         </p>
       </div>
+
+      {errorMsg && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">⚠ {errorMsg}</p>
+      )}
 
       <Section title="Eingehend" empty="Noch nichts eingegangen." entries={incoming} />
       <Section title="Ausgehend" empty="Du hast noch keine Anfragen oder Angebote geschickt." entries={outgoing} />
@@ -205,10 +246,14 @@ function Section({ title, empty, entries }: { title: string; empty: string; entr
                 <div>
                   <span
                     className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold ${
-                      e.kind === "request" ? "bg-navy-900 text-straw" : "bg-straw text-navy-950"
+                      e.isTrade
+                        ? "bg-sky-600 text-white"
+                        : e.kind === "request"
+                          ? "bg-navy-900 text-straw"
+                          : "bg-straw text-navy-950"
                     }`}
                   >
-                    {e.kind === "request" ? "ANFRAGE" : "ANGEBOT"}
+                    {e.isTrade ? "TAUSCH" : e.kind === "request" ? "ANFRAGE" : "ANGEBOT"}
                   </span>
                   <Link href={e.href} className="font-semibold hover:text-pirate">
                     {e.title}

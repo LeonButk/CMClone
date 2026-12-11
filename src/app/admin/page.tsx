@@ -216,6 +216,7 @@ async function Users() {
 type Mini = { username: string } | null;
 type ReqRow = PurchaseRequest & {
   listing: Pick<Listing, "id" | "card_name" | "card_code" | "price"> & { seller: Mini };
+  trade: Pick<Listing, "id" | "card_name"> | null;
   buyer: Mini;
 };
 type OffRow = WantedOffer & {
@@ -230,7 +231,7 @@ async function Activity({ user, status }: { user: string; status: string }) {
   let reqQ = supabase
     .from("purchase_requests")
     .select(
-      "*, listing:listings!inner(id, card_name, card_code, price, seller:profiles(username)), buyer:profiles(username)",
+      "*, listing:listings!listing_id!inner(id, card_name, card_code, price, seller:profiles(username)), trade:listings!trade_listing_id(id, card_name), buyer:profiles(username)",
     )
     .order("created_at", { ascending: false })
     .limit(500);
@@ -251,15 +252,16 @@ async function Activity({ user, status }: { user: string; status: string }) {
   const rows = [
     ...((reqData ?? []) as ReqRow[]).map((r) => ({
       key: `r${r.id}`,
-      kind: "Anfrage" as const,
+      kind: (r.is_trade ? "Tausch" : "Anfrage") as "Anfrage" | "Tausch" | "Angebot",
       href: `/card/${r.listing.id}`,
       card: r.listing.card_name,
       code: r.listing.card_code,
       from: r.buyer?.username ?? "?",
       to: r.listing.seller?.username ?? "?",
       quantity: r.quantity,
-      value:
-        r.offered_price != null
+      value: r.is_trade
+        ? `gegen ${r.trade_quantity}× ${r.trade?.card_name ?? "(gelöschte Karte)"}`
+        : r.offered_price != null
           ? `Vorschlag ${formatPrice(r.offered_price)}`
           : r.listing.price != null
             ? formatPrice(r.listing.price)
@@ -271,7 +273,7 @@ async function Activity({ user, status }: { user: string; status: string }) {
     })),
     ...((offData ?? []) as OffRow[]).map((o) => ({
       key: `o${o.id}`,
-      kind: "Angebot" as const,
+      kind: "Angebot" as "Anfrage" | "Tausch" | "Angebot",
       href: `/wanted/${o.wanted.id}`,
       card: o.wanted.card_name,
       code: o.wanted.card_code,
@@ -330,7 +332,11 @@ async function Activity({ user, status }: { user: string; status: string }) {
                   <td className="px-4 py-3">
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                        r.kind === "Anfrage" ? "bg-navy-900 text-straw" : "bg-straw text-navy-950"
+                        r.kind === "Anfrage"
+                          ? "bg-navy-900 text-straw"
+                          : r.kind === "Tausch"
+                            ? "bg-sky-600 text-white"
+                            : "bg-straw text-navy-950"
                       }`}
                     >
                       {r.kind.toUpperCase()}

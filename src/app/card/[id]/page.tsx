@@ -8,7 +8,7 @@ import type { ListingWithSeller, Profile } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
 import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "@/components/badges";
 import { deleteListing, setListingStatus } from "@/app/actions/listings";
-import { RequestForm } from "./request-form";
+import { RequestForm, type TradeCard } from "./request-form";
 
 export default async function CardPage({ params }: PageProps<"/card/[id]">) {
   const { id } = await params;
@@ -31,6 +31,18 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
     .eq("listing_id", listing.id)
     .eq("buyer_id", user.id)
     .eq("status", "pending");
+
+  // Eigene Binder-Karten, die man zum Tausch anbieten kann
+  const { data: myCardsData } = isOwner
+    ? { data: [] }
+    : await supabase
+        .from("listings")
+        .select("id, card_name, card_code, condition, language, is_parallel, price, quantity, rarity")
+        .eq("seller_id", user.id)
+        .eq("status", "active")
+        .order("card_name")
+        .limit(300);
+  const myCards = (myCardsData ?? []) as TradeCard[];
 
   // Wie viele andere suchen genau diese Karte?
   let wantedQuery = supabase
@@ -131,15 +143,16 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
             <div className="card p-5 text-sm text-gray-600">Diese Karte ist bereits vergeben.</div>
           ) : pendingMine ? (
             <div className="card p-5 text-sm text-gray-600">
-              Du hast bereits eine offene Anfrage für diese Karte.{" "}
+              Du hast bereits eine offene Anfrage oder einen Tauschvorschlag für diese Karte.{" "}
               <Link href="/requests" className="font-semibold text-pirate hover:underline">Zu meinen Anfragen</Link>
             </div>
           ) : (
             <div className="card p-5">
               <h2 className="mb-3 font-semibold">Interesse an der Karte?</h2>
-              <RequestForm listingId={listing.id} maxQuantity={listing.quantity} />
+              <RequestForm listingId={listing.id} maxQuantity={listing.quantity} myCards={myCards} />
               <p className="mt-3 text-xs text-gray-500">
-                Der Besitzer sieht deine Anfrage und kann sie annehmen. Alles Weitere klärt ihr direkt untereinander.
+                Der Besitzer sieht deine Anfrage oder deinen Tauschvorschlag und kann annehmen. Bei einem Tausch wird
+                die Anzahl beider Karten automatisch angepasst. Alles Weitere klärt ihr direkt untereinander.
               </p>
             </div>
           )}

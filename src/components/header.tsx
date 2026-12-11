@@ -13,7 +13,7 @@ export async function Header() {
     const [{ count: requests }, { count: offers }] = await Promise.all([
       supabase
         .from("purchase_requests")
-        .select("id, listings!inner(seller_id)", { count: "exact", head: true })
+        .select("id, listings!listing_id!inner(seller_id)", { count: "exact", head: true })
         .eq("status", "pending")
         .eq("listings.seller_id", user.id),
       supabase

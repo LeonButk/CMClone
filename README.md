@@ -22,6 +22,8 @@ Beides ist für eure Größe kostenlos.
   aus der Zwischenablage einfügen (z.B. „Bild kopieren“ im Browser)
 - **Anfragen** auf Karten mit optionalem Wertvorschlag → Besitzer nimmt an/lehnt ab,
   die Anzahl wird automatisch reduziert, bei 0 → „vergeben“
+- **Tausch vorschlagen:** statt eines Werts eine Karte aus dem eigenen Binder anbieten
+  („Ich gebe dir dafür …“). Beim Annehmen wird die Anzahl **beider** Karten reduziert.
 - Registrierung nur mit **Einladungscode** (wird in der Datenbank geprüft)
 - **Admin-Dashboard** (`/admin`): Übersicht, alle Nutzer mit E-Mail und letztem Login,
   alle Anfragen und Angebote, alle Karten und Suchen (mit Löschen), Accounts sperren/entsperren,

@@ -37,6 +37,9 @@ export type PurchaseRequest = {
   buyer_id: string;
   quantity: number;
   offered_price: number | null;
+  is_trade: boolean;
+  trade_listing_id: number | null;
+  trade_quantity: number;
   message: string | null;
   status: "pending" | "accepted" | "declined" | "cancelled";
   created_at: string;
