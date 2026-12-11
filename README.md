@@ -33,7 +33,7 @@ Beides ist für eure Größe kostenlos.
 
 ## Update von „OP Market“
 
-Wer das alte Schema schon ausgeführt hat: einfach die **aktuelle** `supabase/schema.sql`
+Wer das alte Schema schon ausgeführt hat: einfach das **aktuelle** Datenbank-Schema
 noch einmal komplett im SQL Editor ausführen. Das ist unschädlich – bestehende Daten und
 der Einladungscode bleiben erhalten, neu dazu kommt die Tabelle für „Ich suche“.
 
@@ -41,7 +41,8 @@ der Einladungscode bleiben erhalten, neu dazu kommt die Tabelle für „Ich such
 
 ### 1. Supabase-Projekt anlegen
 1. Auf <https://supabase.com> kostenlos registrieren → **New project** (Region z.B. Frankfurt).
-2. **SQL Editor** öffnen, den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) einfügen.
+2. **SQL Editor** öffnen und das Datenbank-Schema einfügen. Es liegt bewusst **nicht** im Repo,
+   sondern wird separat weitergegeben (lokal unter `supabase/schema.sql`, von Git ignoriert).
    **Vorher** in Zeile ~16 `BITTE-AENDERN` durch euren eigenen Einladungscode ersetzen. → **Run**.
 3. **Authentication → Sign In / Providers → Email**: „Confirm email“ **ausschalten** (empfohlen).
    Der kostenlose Supabase-Mailversand schafft nur wenige Mails pro Stunde – unter Freunden
@@ -67,7 +68,7 @@ npm run dev                  # → http://localhost:3000
 
 ## Admin werden
 
-Nach dem Ausführen von `schema.sql` im SQL Editor (Benutzernamen anpassen):
+Nach dem Ausführen des Schemas im SQL Editor (Benutzernamen anpassen):
 
 ```sql
 update public.profiles set is_admin = true where username = 'DEIN_NAME';
@@ -98,7 +99,6 @@ und nur an die anderen weitergeben.
 ## Projektstruktur
 
 ```
-supabase/schema.sql        Tabellen, Zugriffsregeln (RLS), Einladungscode, Foto-Speicher (mehrfach ausführbar)
 src/proxy.ts               Login-Pflicht für alle Seiten, Session-Erneuerung
 src/app/actions/           Server-Logik (Login, Karten, Suchen, Anfragen, Profil)
 src/app/page.tsx           „Ausstellen“ mit Suche/Filter

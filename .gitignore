@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Datenbank-Schema wird nicht veröffentlicht (liegt nur lokal / im SQL Editor)
+supabase/schema.sql
