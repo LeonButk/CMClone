@@ -39,6 +39,7 @@ export type PurchaseRequest = {
   message: string | null;
   status: "pending" | "accepted" | "declined" | "cancelled";
   created_at: string;
+  updated_at: string;
 };
 
 export type ActionState = { error?: string; success?: string } | undefined;

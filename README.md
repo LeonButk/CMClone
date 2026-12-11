@@ -65,6 +65,9 @@ npm run dev                  # → http://localhost:3000
   Projekte, die **7 Tage gar nicht benutzt** werden, pausiert Supabase; im Dashboard
   mit einem Klick wieder starten.
 - Die Seite wickelt **keine Zahlungen** ab. Was ihr nach einer Anfrage untereinander ausmacht, ist eure Sache.
+- **Aufräumen:** Erledigte Anfragen (angenommen/abgelehnt/zurückgezogen) löscht die Datenbank
+  30 Tage nach der letzten Statusänderung automatisch (täglicher Job um 03:17 UTC über pg_cron).
+  Kontrolle im SQL Editor: `select * from cron.job_run_details order by start_time desc limit 5;`
 - Ein Mitglied entfernen: Supabase → Authentication → Users → User löschen
   (seine Karten und Suchen werden mit gelöscht).
 

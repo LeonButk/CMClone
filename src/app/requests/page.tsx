@@ -21,6 +21,8 @@ const STATUS: Record<PurchaseRequest["status"], { label: string; cls: string }> 
   cancelled: { label: "Zurückgezogen", cls: "bg-gray-100 text-gray-600" },
 };
 
+const deleteDate = (iso: string) => new Date(new Date(iso).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
 export default async function RequestsPage() {
   const user = await requireUser();
   const supabase = await createClient();
@@ -41,7 +43,12 @@ export default async function RequestsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Anfragen</h1>
+      <div>
+        <h1 className="text-2xl font-bold">Anfragen</h1>
+        <p className="text-sm text-gray-500">
+          Erledigte Anfragen (angenommen, abgelehnt, zurückgezogen) werden nach 30 Tagen automatisch gelöscht.
+        </p>
+      </div>
 
       <Section
         title="Eingehend – Anfragen auf deine Karten"
@@ -122,6 +129,9 @@ function Section({
                       </span>
                     )}
                     <span className="ml-2 text-gray-400">· {formatDate(r.created_at)}</span>
+                    {r.status !== "pending" && (
+                      <span className="ml-2 text-gray-400">· wird ab {formatDate(deleteDate(r.updated_at))} gelöscht</span>
+                    )}
                   </p>
                 </div>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>
