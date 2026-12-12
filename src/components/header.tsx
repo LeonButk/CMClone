@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/actions/auth";
 import { NavLinks } from "./nav-links";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeToggle } from "./theme-toggle";
+import { Logo } from "./logo";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -35,35 +37,40 @@ export async function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4">
-        <Link href="/" className="text-base font-bold tracking-tight">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+        <Link href="/" className="flex items-center gap-2.5 text-[17px] font-bold tracking-tight">
+          <Logo />
           Flex Binder
         </Link>
 
-        {user && user.ban && (
-          <form action={logout} className="ml-auto">
-            <button className="text-sm text-muted hover:text-ink">Abmelden</button>
-          </form>
-        )}
+        {user && !user.ban && <NavLinks links={links} />}
 
-        {user && !user.ban && (
-          <>
-            <NavLinks links={links} />
-            <div className="ml-auto hidden items-center gap-5 text-sm md:flex">
-              <Link href="/profile" className="text-muted hover:text-ink">
+        <div className="ml-auto flex items-center gap-1 text-sm">
+          <ThemeToggle />
+          {user && user.ban && (
+            <form action={logout}>
+              <button className="rounded-lg px-3 py-2 text-muted hover:bg-soft hover:text-ink">Abmelden</button>
+            </form>
+          )}
+          {user && !user.ban && (
+            <>
+              <Link
+                href="/profile"
+                className="hidden rounded-lg px-3 py-2 text-muted hover:bg-soft hover:text-ink md:block"
+              >
                 @{user.profile?.username ?? "profil"}
               </Link>
-              <form action={logout}>
-                <button className="text-muted hover:text-ink">Abmelden</button>
+              <form action={logout} className="hidden md:block">
+                <button className="rounded-lg px-3 py-2 text-muted hover:bg-soft hover:text-ink">Abmelden</button>
               </form>
-            </div>
-            <MobileMenu
-              links={[...links, { href: "/profile", label: `Profil (@${user.profile?.username ?? ""})` }]}
-              logout={logout}
-            />
-          </>
-        )}
+              <MobileMenu
+                links={[...links, { href: "/profile", label: `Profil (@${user.profile?.username ?? ""})` }]}
+                logout={logout}
+              />
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

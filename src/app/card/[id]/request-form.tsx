@@ -28,11 +28,11 @@ export function RequestForm({ listingId, maxQuantity, myCards }: Props) {
 
   const choice = (m: typeof mode, label: string, hint: string) => (
     <label
-      className={`flex cursor-pointer flex-col rounded border px-3 py-2 text-sm ${
-        mode === m ? "border-ink" : "border-line hover:border-faint"
+      className={`flex cursor-pointer flex-col rounded-lg border px-3 py-2.5 text-sm ${
+        mode === m ? "border-action bg-action-soft" : "border-line hover:border-faint"
       }`}
     >
-      <span className="flex items-center gap-2 font-medium">
+      <span className="flex items-center gap-2 font-semibold">
         <input
           type="radio"
           name="mode_choice"

@@ -1,59 +1,150 @@
 @import "tailwindcss";
 
 /*
-  Flex Binder – reduziertes Design
-  Schwarz/Weiß als Grundlage. Blau bedeutet immer: hier kannst du etwas tun.
-  Rot nur für Zähler und Fehler, Grün nur für "angenommen".
+  Flex Binder – Design-Tokens
+  Alle Farben laufen über CSS-Variablen, damit Hell/Dunkel ohne doppelte Klassen funktioniert.
+  Blau = Aktion, Gelb = Erkennungszeichen (Logo, Parallel), Rot/Grün/Orange = Status.
 */
 @theme inline {
   --font-sans: var(--font-public-sans);
-  --color-ink: #000000;
-  --color-muted: #5f5f5f;
-  --color-faint: #8a8a8a;
-  --color-line: #e3e3e3;
-  --color-soft: #f5f5f5;
-  --color-action: #0040e0;
-  --color-action-dark: #0030a8;
-  --color-alert: #d01c1c;
-  --color-ok: #12703a;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-soft: var(--action-soft);
+  --color-on-action: var(--on-action);
+  --color-straw: var(--straw);
+  --color-straw-soft: var(--straw-soft);
+  --color-straw-ink: var(--straw-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
 }
 
+:root {
+  color-scheme: light;
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --soft: #eceef3;
+  --line: #dfe2e8;
+  --ink: #14171c;
+  --muted: #586070;
+  --faint: #8a919d;
+  --action: #2b59e8;
+  --action-hover: #1f46c7;
+  --action-soft: #e7edff;
+  --on-action: #ffffff;
+  --straw: #f2bd2c;
+  --straw-soft: #fdf3d3;
+  --straw-ink: #7a5800;
+  --ok: #15803d;
+  --ok-soft: #e3f4e8;
+  --warn: #b45309;
+  --warn-soft: #fcf0dc;
+  --alert: #d02b2b;
+  --alert-soft: #fde8e8;
+}
+
+
+.dark {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --surface: #171a21;
+  --soft: #20242d;
+  --line: #2b303a;
+  --ink: #eceef3;
+  --muted: #a4abb8;
+  --faint: #737b89;
+  --action: #7b96ff;
+  --action-hover: #98adff;
+  --action-soft: #1e2850;
+  --on-action: #0b1024;
+  --straw: #f2bd2c;
+  --straw-soft: #3a2f10;
+  --straw-ink: #f5d27a;
+  --ok: #57d68a;
+  --ok-soft: #133222;
+  --warn: #f3b25a;
+  --warn-soft: #3a2a12;
+  --alert: #ff7a7a;
+  --alert-soft: #3d1a1c;
+}
+
+/* Ohne eigene Wahl folgt die Seite der Systemeinstellung */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --bg: #0e1014;
+    --surface: #171a21;
+    --soft: #20242d;
+    --line: #2b303a;
+    --ink: #eceef3;
+    --muted: #a4abb8;
+    --faint: #737b89;
+    --action: #7b96ff;
+    --action-hover: #98adff;
+    --action-soft: #1e2850;
+    --on-action: #0b1024;
+    --straw: #f2bd2c;
+    --straw-soft: #3a2f10;
+    --straw-ink: #f5d27a;
+    --ok: #57d68a;
+    --ok-soft: #133222;
+    --warn: #f3b25a;
+    --warn-soft: #3a2a12;
+    --alert: #ff7a7a;
+    --alert-soft: #3d1a1c;
+  }
+}
+
+
 html {
-  background: #fff;
-  color: var(--color-ink);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-action);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
 @utility input {
-  @apply w-full rounded border border-line bg-white px-3 py-2 text-sm outline-none placeholder:text-faint focus:border-action;
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-faint focus:border-action focus:ring-3 focus:ring-action-soft;
 }
 @utility label {
   @apply mb-1 block text-sm font-medium;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-action text-white hover:bg-action-dark;
+  @apply btn bg-action text-on-action hover:bg-action-hover;
 }
 @utility btn-secondary {
-  @apply btn border border-line bg-white text-ink hover:border-ink;
+  @apply btn border border-line bg-surface text-ink hover:border-faint hover:bg-soft;
 }
 @utility btn-danger {
-  @apply btn border border-line bg-white text-alert hover:border-alert;
+  @apply btn border border-line bg-surface text-alert hover:border-alert hover:bg-alert-soft;
 }
 @utility link {
-  @apply text-action underline-offset-2 hover:underline;
+  @apply font-medium text-action underline-offset-2 hover:underline;
 }
 @utility card {
-  @apply rounded border border-line bg-white;
+  @apply rounded-xl border border-line bg-surface;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-4;
 }
 @utility page-title {
-  @apply text-2xl font-semibold tracking-tight;
+  @apply text-2xl font-bold tracking-tight;
 }
 @utility page-intro {
   @apply mt-1 max-w-xl text-sm text-muted;

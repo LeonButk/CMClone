@@ -13,7 +13,9 @@ export default async function ProfilePage() {
         <h1 className="page-title">Profil</h1>
         <p className="page-intro">{user.email}</p>
       </div>
-      <ProfileForm profile={user.profile} />
+      <div className="card p-6">
+        <ProfileForm profile={user.profile} />
+      </div>
     </div>
   );
 }

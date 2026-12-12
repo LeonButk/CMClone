@@ -6,6 +6,7 @@ import { CONDITIONS, LANGUAGES, RARITIES, labelOf } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Listing, ListingWithSeller, WantedWithUser } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
+import { CardAttributes } from "@/components/badges";
 import { ListingCard } from "@/components/listing-card";
 import { deleteWanted, setWantedStatus } from "@/app/actions/wanted";
 import { OfferForm } from "./offer-form";
@@ -95,20 +96,30 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
     <div className="space-y-6">
       <Link href="/wanted" className="link text-sm">Zurück zu „Ich suche“</Link>
 
-      <div className="grid gap-8 md:grid-cols-[minmax(0,300px)_1fr]">
-        <CardImage path={wanted.image_path} alt={wanted.card_name} className={found ? "opacity-40" : ""} />
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,300px)_1fr]">
+        <div className="card p-2 md:sticky md:top-24">
+          <CardImage path={wanted.image_path} alt={wanted.card_name} className={found ? "opacity-40" : ""} />
+        </div>
 
-        <div className="max-w-2xl space-y-8">
-          <div>
-            <p className="text-sm text-muted">Gesucht</p>
+        <div className="space-y-4">
+          <div className="card p-5">
+            <p className="chip mb-2 bg-straw text-black">Gesucht</p>
             <h1 className="page-title">{wanted.card_name}</h1>
-            <p className="mt-2 text-lg tabular-nums">
+            <CardAttributes
+              className="mt-2"
+              code={wanted.card_code}
+              rarity={wanted.rarity}
+              minCondition={wanted.min_condition}
+              language={wanted.language}
+              parallel={wanted.is_parallel}
+            />
+            <p className="mt-2 text-2xl font-bold tabular-nums">
               {wanted.max_value != null ? (
                 <>
-                  bis {formatPrice(wanted.max_value)} <span className="text-sm text-muted">ist es der Person wert</span>
+                  bis {formatPrice(wanted.max_value)} <span className="text-sm font-normal text-muted">ist es der Person wert</span>
                 </>
               ) : (
-                <span className="text-sm text-muted">Kein Wert angegeben</span>
+                <span className="text-sm font-normal text-muted">Kein Wert angegeben</span>
               )}
             </p>
             <p className="mt-3 text-sm">
@@ -119,11 +130,11 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
               {owner?.city && <span className="text-muted">, {owner.city}</span>}
             </p>
             {owner?.contact && <p className="mt-1 text-sm text-muted">Kontakt: {owner.contact}</p>}
-            {found && <p className="mt-3 text-sm font-medium">Diese Karte wurde schon gefunden.</p>}
+            {found && <p className="chip mt-3 bg-ink text-bg">Gefunden</p>}
           </div>
 
           {isOwner ? (
-            <section className="flex flex-wrap gap-2">
+            <section className="card flex flex-wrap items-center gap-2 p-4">
               <Link href={`/wanted/${wanted.id}/edit`} className="btn-secondary">Bearbeiten</Link>
               <form action={setWantedStatus}>
                 <input type="hidden" name="id" value={wanted.id} />
@@ -141,13 +152,13 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
               </Link>
             </section>
           ) : found ? null : pendingMine ? (
-            <p className="border-l-2 border-ink pl-3 text-sm">
+            <p className="rounded-xl bg-action-soft px-4 py-3 text-sm">
               Du hast bereits ein offenes Angebot auf diese Suche.{" "}
               <Link href="/requests" className="link">Zu meinen Angeboten</Link>
             </p>
           ) : (
-            <section className="border-t border-line pt-6">
-              <h2 className="mb-4 text-base font-semibold">Du hast diese Karte? Schick ein Angebot</h2>
+            <section className="card p-5">
+              <h2 className="mb-4 text-base font-bold">Du hast diese Karte? Schick ein Angebot</h2>
               <OfferForm
                 wantedId={wanted.id}
                 maxQuantity={wanted.quantity}
@@ -162,8 +173,8 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
             </section>
           )}
 
-          <section className="border-t border-line pt-6">
-            <h2 className="mb-2 text-base font-semibold">Was gesucht wird</h2>
+          <section className="card p-5">
+            <h2 className="mb-2 text-base font-bold">Was gesucht wird</h2>
             <dl className="grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2">
               {rows.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-line py-2">
@@ -182,12 +193,12 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
         </div>
       </div>
 
-      <section className="border-t border-line pt-6">
-        <h2 className="mb-4 text-base font-semibold">Passende Karten in euren Bindern ({matches.length})</h2>
+      <section className="pt-2">
+        <h2 className="mb-3 text-lg font-bold">Passende Karten in euren Bindern ({matches.length})</h2>
         {matches.length === 0 ? (
-          <p className="text-sm text-muted">Gerade hat niemand diese Karte ausgestellt.</p>
+          <p className="card p-6 text-sm text-muted">Gerade hat niemand diese Karte ausgestellt.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {matches.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}

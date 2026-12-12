@@ -49,10 +49,10 @@ type Entry = {
 };
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
-  pending: { label: "Offen", cls: "font-medium" },
-  accepted: { label: "Angenommen", cls: "font-medium text-ok" },
-  declined: { label: "Abgelehnt", cls: "text-muted" },
-  cancelled: { label: "Zurückgezogen", cls: "text-muted" },
+  pending: { label: "Offen", cls: "bg-warn-soft text-warn" },
+  accepted: { label: "Angenommen", cls: "bg-ok-soft text-ok" },
+  declined: { label: "Abgelehnt", cls: "bg-alert-soft text-alert" },
+  cancelled: { label: "Zurückgezogen", cls: "bg-soft text-muted" },
 };
 
 const deleteDate = (iso: string) =>
@@ -101,7 +101,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       code: r.listing.card_code,
       details: r.is_trade ? (
         <>
-          <span className="text-ink">
+          <span className="font-medium text-ink">
             Tausch gegen{" "}
             {r.trade ? (
               <Link href={`/card/${r.trade.id}`} className="link">
@@ -201,7 +201,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
         </p>
       </div>
 
-      {errorMsg && <p role="alert" className="border-l-2 border-alert pl-3 text-sm text-alert">{errorMsg}</p>}
+      {errorMsg && <p role="alert" className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">{errorMsg}</p>}
 
       <Section
         title="An dich"
@@ -220,6 +220,8 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
 }
 
 const KIND_LABEL = (e: Entry) => (e.isTrade ? "Tausch" : e.kind === "request" ? "Anfrage" : "Angebot auf Suche");
+const KIND_CLS = (e: Entry) =>
+  e.isTrade ? "bg-straw-soft text-straw-ink" : e.kind === "request" ? "bg-action-soft text-action" : "bg-ok-soft text-ok";
 
 function Actions({ e }: { e: Entry }) {
   if (e.status !== "pending") return null;
@@ -248,30 +250,31 @@ function Actions({ e }: { e: Entry }) {
 function Section({ title, hint, empty, entries }: { title: string; hint: string; empty: string; entries: Entry[] }) {
   return (
     <section>
-      <h2 className="text-base font-semibold">{title}</h2>
+      <h2 className="text-lg font-bold">{title}</h2>
       <p className="mb-3 text-sm text-muted">{hint}</p>
       {entries.length === 0 ? (
-        <p className="border-t border-line pt-4 text-sm text-muted">{empty}</p>
+        <p className="card p-6 text-sm text-muted">{empty}</p>
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="card divide-y divide-line">
           {entries.map((e) => (
-            <li key={e.key} className={`grid gap-3 py-4 sm:grid-cols-[1fr_auto] ${e.status === "pending" ? "" : "text-muted"}`}>
+            <li key={e.key} className={`grid gap-3 p-4 sm:grid-cols-[1fr_auto] sm:p-5 ${e.status === "pending" ? "" : "text-muted"}`}>
               <div className="min-w-0">
-                <p className="text-xs text-muted">
-                  {KIND_LABEL(e)}, {formatDate(e.created_at)}
+                <p className="flex items-center gap-2 text-xs text-muted">
+                  <span className={`chip ${KIND_CLS(e)}`}>{KIND_LABEL(e)}</span>
+                  {formatDate(e.created_at)}
                 </p>
-                <p className="mt-0.5">
-                  <Link href={e.href} className="font-medium text-ink hover:underline">
+                <p className="mt-1.5">
+                  <Link href={e.href} className="font-semibold text-ink hover:text-action">
                     {e.title}
                   </Link>
                   {e.code && <span className="ml-2 text-xs text-muted">{e.code}</span>}
                 </p>
                 <p className="mt-1 text-sm text-muted">{e.details}</p>
-                {e.message && <p className="mt-2 text-sm text-ink">„{e.message}“</p>}
+                {e.message && <p className="mt-2 rounded-lg bg-soft px-3 py-2 text-sm text-ink">„{e.message}“</p>}
                 <PersonLine label={e.person.label} p={e.person.p} />
               </div>
               <div className="flex flex-col items-start gap-2 sm:items-end">
-                <p className={`text-sm ${STATUS[e.status].cls}`}>{STATUS[e.status].label}</p>
+                <p className={`chip text-xs ${STATUS[e.status].cls}`}>{STATUS[e.status].label}</p>
                 <Actions e={e} />
                 {e.status !== "pending" && (
                   <p className="text-xs text-faint">wird ab {formatDate(deleteDate(e.updated_at))} gelöscht</p>

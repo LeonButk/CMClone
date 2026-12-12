@@ -38,21 +38,21 @@ export default async function MyBinderPage() {
       </div>
 
       {listings.length === 0 ? (
-        <div className="border-t border-line py-10">
-          <p className="font-medium">Dein Binder ist noch leer.</p>
+        <div className="card px-6 py-12 text-center">
+          <p className="text-base font-semibold">Dein Binder ist noch leer.</p>
           <p className="mt-1 text-sm text-muted">Stell deine erste Karte aus, damit deine Freunde sie sehen.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="card divide-y divide-line">
           {listings.map((l) => {
             const sold = l.status === "sold";
             return (
-              <li key={l.id} className="flex items-center gap-4 py-3">
+              <li key={l.id} className="flex items-center gap-4 px-3 py-3 sm:px-4">
                 <Link href={`/card/${l.id}`} className={`w-12 shrink-0 ${sold ? "opacity-40" : ""}`}>
                   <CardImage path={l.image_path} alt={l.card_name} />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/card/${l.id}`} className="block truncate text-sm font-medium hover:underline">
+                  <Link href={`/card/${l.id}`} className="block truncate text-sm font-semibold hover:text-action">
                     {l.card_name}
                   </Link>
                   <CardAttributes
@@ -65,8 +65,8 @@ export default async function MyBinderPage() {
                   />
                 </div>
                 <div className="text-right text-sm">
-                  <p className="tabular-nums">{l.price != null ? formatPrice(l.price) : <span className="text-faint">ohne Wert</span>}</p>
-                  <p className="text-xs text-muted">{sold ? "Vergeben" : `${l.quantity} Stück`}</p>
+                  <p className="font-bold tabular-nums">{l.price != null ? formatPrice(l.price) : <span className="text-faint">ohne Wert</span>}</p>
+                  <p className="text-xs text-muted">{sold ? <span className="chip bg-ink text-bg">Vergeben</span> : `${l.quantity} Stück`}</p>
                 </div>
                 <div className="hidden items-center gap-4 pl-2 text-sm sm:flex">
                   <Link href={`/card/${l.id}/edit`} className="link">Bearbeiten</Link>

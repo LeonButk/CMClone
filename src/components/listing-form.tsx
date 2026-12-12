@@ -18,7 +18,7 @@ export function ListingForm({ userId, listing, defaults, action }: Props) {
   const d = listing ?? defaults;
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid max-w-4xl gap-8 md:grid-cols-[220px_1fr]">
+    <form action={formAction} className="card grid max-w-4xl gap-8 p-5 sm:p-6 md:grid-cols-[220px_1fr]">
       {listing && <input type="hidden" name="id" value={listing.id} />}
       <ImagePicker userId={userId} initialPath={listing?.image_path ?? null} />
 

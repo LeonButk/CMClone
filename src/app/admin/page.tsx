@@ -18,10 +18,10 @@ const TABS = [
 ] as const;
 
 const STATUS: Record<PurchaseRequest["status"], { label: string; cls: string }> = {
-  pending: { label: "Offen", cls: "font-medium" },
-  accepted: { label: "Angenommen", cls: "font-medium text-ok" },
-  declined: { label: "Abgelehnt", cls: "text-muted" },
-  cancelled: { label: "Zurückgezogen", cls: "text-muted" },
+  pending: { label: "Offen", cls: "chip bg-warn-soft text-warn" },
+  accepted: { label: "Angenommen", cls: "chip bg-ok-soft text-ok" },
+  declined: { label: "Abgelehnt", cls: "chip bg-alert-soft text-alert" },
+  cancelled: { label: "Zurückgezogen", cls: "chip bg-soft text-muted" },
 };
 
 const dateTime = (iso: string | null) =>
@@ -42,13 +42,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <p className="page-intro">Nur für dich sichtbar. Hier siehst du alles, was auf Flex Binder passiert.</p>
       </div>
 
-      <nav className="flex flex-wrap gap-6 border-b border-line">
+      <nav className="flex flex-wrap gap-1">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/admin?tab=${t.key}`}
-            className={`-mb-px border-b-2 py-2 text-sm ${
-              tab === t.key ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
+            className={`rounded-lg px-3 py-2 text-sm font-medium ${
+              tab === t.key ? "bg-action-soft text-action" : "text-muted hover:bg-soft hover:text-ink"
             }`}
           >
             {t.label}
@@ -107,20 +107,20 @@ async function Overview() {
 
   return (
     <div className="space-y-6">
-      <dl className="grid max-w-3xl grid-cols-1 gap-x-10 sm:grid-cols-2">
+      <dl className="grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="group flex items-baseline justify-between border-b border-line py-2.5 text-sm">
-            <dt className="group-hover:underline">
+          <Link key={s.label} href={s.href} className="card flex flex-col-reverse justify-end p-4 transition-colors hover:border-action">
+            <dt className="text-sm text-muted">
               {s.label}
-              {s.sub && <span className="ml-2 text-xs text-faint">{s.sub}</span>}
+              {s.sub && <span className="block text-xs text-faint">{s.sub}</span>}
             </dt>
-            <dd className="font-semibold tabular-nums">{s.value}</dd>
+            <dd className="text-2xl font-bold tabular-nums">{s.value}</dd>
           </Link>
         ))}
       </dl>
 
-      <section className="max-w-3xl">
-        <h2 className="mb-3 text-base font-semibold">Einladungscode</h2>
+      <section className="card max-w-3xl p-5">
+        <h2 className="mb-3 text-base font-bold">Einladungscode</h2>
         <InviteCodeBox code={code} />
       </section>
 
@@ -143,9 +143,9 @@ async function Users() {
   const users = (data ?? []) as AdminUser[];
 
   return (
-    <div className="overflow-x-auto border-y border-line">
+    <div className="card overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
-        <thead className="border-b border-line text-left text-xs text-muted">
+        <thead className="border-b border-line bg-soft text-left text-xs text-muted">
           <tr>
             <th className="px-4 py-3">Nutzer</th>
             <th className="px-4 py-3">Dabei seit / letzter Login</th>
@@ -297,13 +297,13 @@ async function Activity({ user, status }: { user: string; status: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-4 text-sm">
+      <div className="flex flex-wrap gap-1 text-sm">
         {[{ key: "", label: "Alle" }, ...Object.entries(STATUS).map(([key, v]) => ({ key, label: v.label }))].map((f) => (
           <Link
             key={f.key}
             href={filterHref(f.key)}
             aria-current={validStatus === f.key ? "true" : undefined}
-            className={validStatus === f.key ? "font-medium text-ink underline underline-offset-4" : "text-muted hover:text-ink"}
+            className={`rounded-lg px-3 py-1.5 font-medium ${validStatus === f.key ? "bg-action-soft text-action" : "text-muted hover:bg-soft hover:text-ink"}`}
           >
             {f.label}
           </Link>
@@ -314,9 +314,9 @@ async function Activity({ user, status }: { user: string; status: string }) {
       {rows.length === 0 ? (
         <p className="text-sm text-muted">Keine Einträge.</p>
       ) : (
-        <div className="overflow-x-auto border-y border-line">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="border-b border-line text-left text-xs text-muted">
+            <thead className="border-b border-line bg-soft text-left text-xs text-muted">
               <tr>
                 <th className="px-4 py-3">Art</th>
                 <th className="px-4 py-3">Karte</th>
@@ -428,15 +428,15 @@ async function Content({ user, q }: { user: string; q: string }) {
 function ContentTable({ title, kind, rows }: { title: string; kind: "card" | "wanted"; rows: ContentRow[] }) {
   return (
     <section>
-      <h2 className="mb-2 text-base font-semibold">
+      <h2 className="mb-2 text-base font-bold">
         {title} ({rows.length})
       </h2>
       {rows.length === 0 ? (
         <p className="text-sm text-muted">Keine Einträge.</p>
       ) : (
-        <div className="divide-y divide-line border-y border-line">
+        <div className="card divide-y divide-line">
           {rows.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+            <div key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
               <div className="min-w-0 flex-1">
                 <Link href={kind === "card" ? `/card/${r.id}` : `/wanted/${r.id}`} className="font-medium hover:underline">
                   {r.card_name}

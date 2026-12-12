@@ -35,21 +35,26 @@ export default async function UserPage({ params }: PageProps<"/u/[username]">) {
 
   return (
     <div className="space-y-10">
-      <div>
+      <div className="card flex items-center gap-4 p-5">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-action-soft text-xl font-bold text-action">
+          {name.slice(0, 1).toUpperCase()}
+        </div>
+        <div>
         <h1 className="page-title">{name}</h1>
         <p className="page-intro">
           @{profile.username}
           {profile.city && `, ${profile.city}`}. Dabei seit {formatDate(profile.created_at)}.
         </p>
         {profile.contact && <p className="mt-1 text-sm text-muted">Kontakt: {profile.contact}</p>}
+        </div>
       </div>
 
-      <section className="border-t border-line pt-6">
-        <h2 className="mb-4 text-base font-semibold">Binder ({listings.length})</h2>
+      <section>
+        <h2 className="mb-3 text-lg font-bold">Binder ({listings.length})</h2>
         {listings.length === 0 ? (
-          <p className="text-sm text-muted">Noch keine Karten ausgestellt.</p>
+          <p className="card p-6 text-sm text-muted">Noch keine Karten ausgestellt.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {listings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -58,9 +63,9 @@ export default async function UserPage({ params }: PageProps<"/u/[username]">) {
       </section>
 
       {wanted.length > 0 && (
-        <section className="border-t border-line pt-6">
-          <h2 className="mb-4 text-base font-semibold">Sucht noch ({wanted.length})</h2>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <section>
+          <h2 className="mb-3 text-lg font-bold">Sucht noch ({wanted.length})</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {wanted.map((w) => (
               <WantedCardTile key={w.id} wanted={w} />
             ))}

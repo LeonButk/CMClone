@@ -23,8 +23,8 @@ export function SubmitButton({
 export function FormMessage({ state }: { state: ActionState }) {
   if (!state) return null;
   if (state.error)
-    return <p role="alert" className="border-l-2 border-alert pl-3 text-sm text-alert">{state.error}</p>;
+    return <p role="alert" className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">{state.error}</p>;
   if (state.success)
-    return <p className="border-l-2 border-ok pl-3 text-sm text-ok">{state.success}</p>;
+    return <p className="rounded-lg bg-ok-soft px-3 py-2 text-sm text-ok">{state.success}</p>;
   return null;
 }

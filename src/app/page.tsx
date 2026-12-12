@@ -68,7 +68,7 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
         <Link href="/add" className="btn-primary">Karte ausstellen</Link>
       </div>
 
-      <form action="/" className="space-y-3 border-y border-line py-4">
+      <form action="/" className="card space-y-3 p-3 sm:p-4">
         <div className="flex gap-2">
           <input
             name="q"
@@ -125,14 +125,14 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
       {error && <p role="alert" className="text-sm text-alert">Fehler beim Laden: {error.message}</p>}
 
       {listings.length === 0 ? (
-        <div className="py-10">
-          <p className="font-medium">Keine Karten gefunden.</p>
+        <div className="card px-6 py-12 text-center">
+          <p className="text-base font-semibold">Keine Karten gefunden.</p>
           <p className="mt-1 text-sm text-muted">
             {filtered ? "Versuch es mit weniger Filtern." : "Leg die erste Karte in deinen Binder."}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {listings.map((l) => (
             <ListingCard key={l.id} listing={l} />
           ))}
@@ -140,10 +140,10 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
       )}
 
       {pages > 1 && (
-        <nav className="flex items-center gap-4 border-t border-line pt-4 text-sm">
-          {page > 1 && <Link href={pageHref(page - 1)} className="link">Vorherige Seite</Link>}
+        <nav className="flex items-center justify-center gap-3 pt-2 text-sm">
+          {page > 1 && <Link href={pageHref(page - 1)} className="btn-secondary">Vorherige Seite</Link>}
           <span className="text-muted">Seite {page} von {pages}</span>
-          {page < pages && <Link href={pageHref(page + 1)} className="link">Nächste Seite</Link>}
+          {page < pages && <Link href={pageHref(page + 1)} className="btn-secondary">Nächste Seite</Link>}
         </nav>
       )}
     </div>

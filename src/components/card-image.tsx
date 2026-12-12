@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { imageUrl } from "@/lib/format";
+import { Logo } from "./logo";
 
 export function CardImage({
   path,
@@ -14,9 +15,12 @@ export function CardImage({
   if (!url) {
     return (
       <div
-        className={`grid aspect-[63/88] place-items-center rounded-[3px] border border-line bg-soft px-3 text-center text-xs text-faint ${className}`}
+        className={`grid aspect-[63/88] w-full place-items-center rounded-lg bg-soft text-center ${className}`}
       >
-        Kein Bild
+        <div className="flex flex-col items-center gap-2 px-3 opacity-60 grayscale">
+          <Logo size={26} />
+          <span className="text-xs text-muted">Kein Bild</span>
+        </div>
       </div>
     );
   }
@@ -25,7 +29,7 @@ export function CardImage({
       src={url}
       alt={alt}
       loading="lazy"
-      className={`aspect-[63/88] w-full rounded-[3px] bg-soft object-cover ${className}`}
+      className={`aspect-[63/88] w-full rounded-lg bg-soft object-cover ${className}`}
     />
   );
 }

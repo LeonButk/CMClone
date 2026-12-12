@@ -51,7 +51,7 @@ export default async function WantedPage({ searchParams }: PageProps<"/wanted">)
         <Link href="/wanted/new" className="btn-primary">Suche eintragen</Link>
       </div>
 
-      <form action="/wanted" className="space-y-3 border-y border-line py-4">
+      <form action="/wanted" className="card space-y-3 p-3 sm:p-4">
         <div className="flex gap-2">
           <input
             name="q"
@@ -95,14 +95,14 @@ export default async function WantedPage({ searchParams }: PageProps<"/wanted">)
       {error && <p role="alert" className="text-sm text-alert">Fehler beim Laden: {error.message}</p>}
 
       {items.length === 0 ? (
-        <div className="py-10">
-          <p className="font-medium">Keine Suchen gefunden.</p>
+        <div className="card px-6 py-12 text-center">
+          <p className="text-base font-semibold">Keine Suchen gefunden.</p>
           <p className="mt-1 text-sm text-muted">
             {filtered ? "Versuch es mit weniger Filtern." : "Trag ein, welche Karte dir noch fehlt."}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {items.map((w) => (
             <WantedCardTile key={w.id} wanted={w} />
           ))}

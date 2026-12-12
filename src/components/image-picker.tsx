@@ -133,8 +133,8 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
           const file = firstImage(e.dataTransfer.items) ?? e.dataTransfer.files[0];
           if (file?.type.startsWith("image/")) upload(file);
         }}
-        className={`relative block aspect-[63/88] w-full overflow-hidden rounded border border-dashed text-sm text-muted hover:border-ink ${
-          dragging ? "border-action bg-soft" : "border-faint bg-white"
+        className={`relative block aspect-[63/88] w-full overflow-hidden rounded-lg border-2 border-dashed text-sm text-muted hover:border-action ${
+          dragging ? "border-action bg-action-soft" : "border-line bg-soft"
         }`}
       >
         {preview ? (
@@ -154,7 +154,7 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
           </span>
         )}
         {uploading && preview && (
-          <span className="absolute inset-0 grid place-items-center bg-white/70">Wird hochgeladen…</span>
+          <span className="absolute inset-0 grid place-items-center bg-surface/70">Wird hochgeladen…</span>
         )}
       </button>
       <input

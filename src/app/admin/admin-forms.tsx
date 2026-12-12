@@ -12,7 +12,7 @@ export function InviteCodeBox({ code }: { code: string | null }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <code className="rounded border border-line px-3 py-1.5 text-base font-semibold tracking-wide select-all">
+        <code className="rounded-lg bg-straw-soft px-3 py-1.5 text-base font-bold tracking-wide text-straw-ink select-all">
           {current ?? "–"}
         </code>
         <button
@@ -68,7 +68,7 @@ export function BanForm({ userId, username }: { userId: string; username: string
         className="input !w-56 !py-1.5 text-xs"
         autoFocus
       />
-      <SubmitButton className="btn bg-alert !px-3 !py-1.5 text-xs text-white" pendingText="Wird gesperrt…">
+      <SubmitButton className="btn bg-[#e03131] !px-3 !py-1.5 text-xs text-white hover:opacity-90" pendingText="Wird gesperrt…">
         Endgültig sperren
       </SubmitButton>
       <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted">
