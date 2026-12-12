@@ -6,7 +6,6 @@ import { CONDITIONS, LANGUAGES, RARITIES, labelOf } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { ListingWithSeller, Profile } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
-import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "@/components/badges";
 import { deleteListing, setListingStatus } from "@/app/actions/listings";
 import { RequestForm, type TradeCard } from "./request-form";
 
@@ -56,7 +55,7 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
   const { count: wantedBy } = await wantedQuery;
 
   const rows: [string, React.ReactNode][] = [
-    ["Kartennummer", listing.card_code ? <span className="font-mono">{listing.card_code}</span> : "–"],
+    ["Kartennummer", listing.card_code ? listing.card_code : "–"],
     ["Set", listing.set_name ?? "–"],
     ["Seltenheit", listing.rarity ? `${listing.rarity} – ${labelOf(RARITIES, listing.rarity)}` : "–"],
     ["Zustand", `${listing.condition} – ${labelOf(CONDITIONS, listing.condition)}`],
@@ -66,68 +65,46 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
     ["Ausgestellt seit", formatDate(listing.created_at)],
   ];
 
+  const owner = listing.seller;
+
   return (
-    <div className="space-y-4">
-      <Link href="/" className="text-sm text-gray-500 hover:text-pirate">← Zurück zu „Ausstellen“</Link>
+    <div className="space-y-6">
+      <Link href="/" className="link text-sm">Zurück zu „Ausstellen“</Link>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr]">
-        <div className="card overflow-hidden">
-          <CardImage path={listing.image_path} alt={listing.card_name} />
-        </div>
+      <div className="grid gap-8 md:grid-cols-[minmax(0,300px)_1fr]">
+        <CardImage path={listing.image_path} alt={listing.card_name} className={sold ? "opacity-40" : ""} />
 
-        <div className="space-y-4">
-          <div className="card p-5">
-            <div className="flex flex-wrap gap-1.5">
-              <RarityBadge value={listing.rarity} />
-              <ConditionBadge value={listing.condition} />
-              <LanguageBadge value={listing.language} />
-              <ParallelBadge show={listing.is_parallel} />
-              {sold && <span className="rounded bg-gray-800 px-1.5 py-0.5 text-[11px] font-bold text-white">VERGEBEN</span>}
-            </div>
-            <h1 className="mt-2 text-2xl font-bold">{listing.card_name}</h1>
-            {listing.price != null ? (
-              <p className="mt-2 text-3xl font-extrabold text-navy-900">
-                {formatPrice(listing.price)} <span className="text-sm font-medium text-gray-500">Sammlerwert pro Stück</span>
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-gray-500">Kein Wert angegeben</p>
-            )}
+        <div className="max-w-2xl space-y-8">
+          <div>
+            <h1 className="page-title">{listing.card_name}</h1>
+            <p className="mt-2 text-lg tabular-nums">
+              {listing.price != null ? (
+                <>
+                  {formatPrice(listing.price)} <span className="text-sm text-muted">Sammlerwert pro Stück</span>
+                </>
+              ) : (
+                <span className="text-sm text-muted">Kein Wert angegeben</span>
+              )}
+            </p>
+            <p className="mt-3 text-sm">
+              In der Sammlung von{" "}
+              <Link href={`/u/${owner?.username}`} className="link">
+                {owner?.display_name || owner?.username} (@{owner?.username})
+              </Link>
+              {owner?.city && <span className="text-muted">, {owner.city}</span>}
+            </p>
+            {owner?.contact && <p className="mt-1 text-sm text-muted">Kontakt: {owner.contact}</p>}
+            {sold && <p className="mt-3 text-sm font-medium">Diese Karte ist vergeben.</p>}
             {!!wantedBy && (
-              <p className="mt-2 text-sm font-medium text-pirate">
-                🔎 {wantedBy} {wantedBy === 1 ? "Person sucht" : "Leute suchen"} diese Karte
+              <p className="mt-3 text-sm">
+                {wantedBy} {wantedBy === 1 ? "weitere Person sucht" : "weitere Leute suchen"} diese Karte.
               </p>
             )}
-
-            <dl className="mt-4 grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
-              {rows.map(([k, v]) => (
-                <div key={k} className="flex justify-between border-b border-gray-100 py-2">
-                  <dt className="text-gray-500">{k}</dt>
-                  <dd className="text-right font-medium">{v}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {listing.comment && (
-              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-                <span className="font-semibold">Kommentar: </span>
-                {listing.comment}
-              </p>
-            )}
-          </div>
-
-          <div className="card p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Sammlung von</h2>
-            <Link href={`/u/${listing.seller?.username}`} className="mt-1 block text-lg font-semibold hover:text-pirate">
-              {listing.seller?.display_name || listing.seller?.username}{" "}
-              <span className="text-sm font-normal text-gray-500">@{listing.seller?.username}</span>
-            </Link>
-            {listing.seller?.city && <p className="text-sm text-gray-600">📍 {listing.seller.city}</p>}
-            {listing.seller?.contact && <p className="text-sm text-gray-600">💬 {listing.seller.contact}</p>}
           </div>
 
           {isOwner ? (
-            <div className="card flex flex-wrap gap-2 p-5">
-              <Link href={`/card/${listing.id}/edit`} className="btn-dark">Bearbeiten</Link>
+            <section className="flex flex-wrap gap-2">
+              <Link href={`/card/${listing.id}/edit`} className="btn-secondary">Bearbeiten</Link>
               <form action={setListingStatus}>
                 <input type="hidden" name="id" value={listing.id} />
                 <input type="hidden" name="status" value={sold ? "active" : "sold"} />
@@ -135,27 +112,44 @@ export default async function CardPage({ params }: PageProps<"/card/[id]">) {
               </form>
               <form action={deleteListing}>
                 <input type="hidden" name="id" value={listing.id} />
-                <button className="btn border border-red-200 bg-white text-red-600 hover:bg-red-50">Löschen</button>
+                <button className="btn-danger">Löschen</button>
               </form>
-              <Link href="/requests" className="btn-secondary ml-auto">Anfragen ansehen</Link>
-            </div>
-          ) : sold ? (
-            <div className="card p-5 text-sm text-gray-600">Diese Karte ist bereits vergeben.</div>
-          ) : pendingMine ? (
-            <div className="card p-5 text-sm text-gray-600">
+              <Link href="/requests" className="link self-center px-2 text-sm">Anfragen ansehen</Link>
+            </section>
+          ) : sold ? null : pendingMine ? (
+            <p className="border-l-2 border-ink pl-3 text-sm">
               Du hast bereits eine offene Anfrage oder einen Tauschvorschlag für diese Karte.{" "}
-              <Link href="/requests" className="font-semibold text-pirate hover:underline">Zu meinen Anfragen</Link>
-            </div>
+              <Link href="/requests" className="link">Zu meinen Anfragen</Link>
+            </p>
           ) : (
-            <div className="card p-5">
-              <h2 className="mb-3 font-semibold">Interesse an der Karte?</h2>
+            <section className="border-t border-line pt-6">
+              <h2 className="mb-4 text-base font-semibold">Anfrage oder Tausch schicken</h2>
               <RequestForm listingId={listing.id} maxQuantity={listing.quantity} myCards={myCards} />
-              <p className="mt-3 text-xs text-gray-500">
-                Der Besitzer sieht deine Anfrage oder deinen Tauschvorschlag und kann annehmen. Bei einem Tausch wird
-                die Anzahl beider Karten automatisch angepasst. Alles Weitere klärt ihr direkt untereinander.
+              <p className="mt-3 text-xs text-muted">
+                {owner?.display_name || owner?.username} sieht deine Nachricht unter „Anfragen“ und kann annehmen oder
+                ablehnen. Bei einem Tausch wird die Anzahl beider Karten automatisch angepasst. Alles Weitere klärt ihr
+                direkt.
               </p>
-            </div>
+            </section>
           )}
+
+          <section className="border-t border-line pt-6">
+            <h2 className="mb-2 text-base font-semibold">Details</h2>
+            <dl className="grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 border-b border-line py-2">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="text-right">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {listing.comment && (
+              <p className="mt-4 text-sm">
+                <span className="text-muted">Kommentar: </span>
+                {listing.comment}
+              </p>
+            )}
+          </section>
         </div>
       </div>
     </div>

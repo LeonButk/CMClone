@@ -21,14 +21,12 @@ export default async function AddPage({ searchParams }: PageProps<"/add">) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Karte ausstellen</h1>
-        <p className="text-sm text-gray-600">Leg eine Karte aus deiner Sammlung in deinen Binder.</p>
+        <h1 className="page-title">Karte ausstellen</h1>
+        <p className="page-intro">Leg eine Karte aus deiner Sammlung in deinen Binder.</p>
       </div>
-      <div className="card p-5 sm:p-6">
-        <ListingForm userId={user.id} defaults={defaults} action={createListing} />
-      </div>
+      <ListingForm userId={user.id} defaults={defaults} action={createListing} />
     </div>
   );
 }

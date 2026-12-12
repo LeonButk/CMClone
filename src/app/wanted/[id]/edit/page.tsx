@@ -20,11 +20,9 @@ export default async function EditWantedPage({ params }: PageProps<"/wanted/[id]
   if (!wanted) notFound();
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Suche bearbeiten</h1>
-      <div className="card p-5 sm:p-6">
-        <WantedForm userId={user.id} wanted={wanted} action={updateWanted} />
-      </div>
+    <div className="space-y-8">
+      <h1 className="page-title">Suche bearbeiten</h1>
+      <WantedForm userId={user.id} wanted={wanted} action={updateWanted} />
     </div>
   );
 }

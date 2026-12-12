@@ -12,12 +12,12 @@ export function InviteCodeBox({ code }: { code: string | null }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <code className="rounded-lg bg-navy-950 px-4 py-2 font-mono text-lg font-bold tracking-wider text-straw">
+        <code className="rounded border border-line px-3 py-1.5 text-base font-semibold tracking-wide select-all">
           {current ?? "–"}
         </code>
         <button
           type="button"
-          className="btn-secondary !px-3 !py-1.5 text-xs"
+          className="link text-sm"
           onClick={async () => {
             if (!current) return;
             await navigator.clipboard.writeText(current);
@@ -25,7 +25,7 @@ export function InviteCodeBox({ code }: { code: string | null }) {
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? "Kopiert ✓" : "Kopieren"}
+          {copied ? "Kopiert" : "Kopieren"}
         </button>
       </div>
       <form
@@ -34,11 +34,11 @@ export function InviteCodeBox({ code }: { code: string | null }) {
           if (!confirm("Neuen Code erzeugen? Der alte Code funktioniert danach nicht mehr.")) e.preventDefault();
         }}
       >
-        <SubmitButton className="btn-dark" pendingText="Wird erzeugt…">Neuen Code erzeugen</SubmitButton>
+        <SubmitButton className="btn-secondary" pendingText="Wird erzeugt…">Neuen Code erzeugen</SubmitButton>
       </form>
       {state?.error && <FormMessage state={state} />}
-      <p className="text-xs text-gray-500">
-        Bestehende Accounts sind davon nicht betroffen – nur neue Registrierungen brauchen den neuen Code.
+      <p className="text-xs text-muted">
+        Bestehende Accounts sind davon nicht betroffen. Nur neue Registrierungen brauchen den neuen Code.
       </p>
     </div>
   );
@@ -47,13 +47,13 @@ export function InviteCodeBox({ code }: { code: string | null }) {
 export function BanForm({ userId, username }: { userId: string; username: string }) {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState(banUser, undefined);
-  if (state?.success) return <span className="text-xs font-semibold text-red-600">gesperrt</span>;
+  if (state?.success) return <span className="text-xs font-medium text-alert">Gesperrt</span>;
   if (!open)
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn border border-red-200 bg-white !px-3 !py-1.5 text-xs text-red-600 hover:bg-red-50"
+        className="text-xs text-alert hover:underline"
       >
         Sperren
       </button>
@@ -68,10 +68,10 @@ export function BanForm({ userId, username }: { userId: string; username: string
         className="input !w-56 !py-1.5 text-xs"
         autoFocus
       />
-      <SubmitButton className="btn bg-red-600 !px-3 !py-1.5 text-xs text-white hover:bg-red-700" pendingText="…">
+      <SubmitButton className="btn bg-alert !px-3 !py-1.5 text-xs text-white" pendingText="Wird gesperrt…">
         Endgültig sperren
       </SubmitButton>
-      <button type="button" onClick={() => setOpen(false)} className="text-xs text-gray-500">
+      <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted">
         Abbrechen
       </button>
       {state?.error && <FormMessage state={state} />}
@@ -89,7 +89,7 @@ export function AdminDeleteButton({ id, kind, name }: { id: number; kind: "card"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="kind" value={kind} />
-      <button className="btn border border-red-200 bg-white !px-3 !py-1 text-xs text-red-600 hover:bg-red-50">
+      <button className="text-xs text-alert hover:underline">
         Löschen
       </button>
     </form>

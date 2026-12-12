@@ -22,13 +22,13 @@ export const LANGUAGES = [
 
 // Zustände wie bei Cardmarket
 export const CONDITIONS = [
-  { value: "MT", label: "Mint", color: "bg-sky-600" },
-  { value: "NM", label: "Near Mint", color: "bg-emerald-600" },
-  { value: "EX", label: "Excellent", color: "bg-lime-600" },
-  { value: "GD", label: "Good", color: "bg-yellow-500" },
-  { value: "LP", label: "Light Played", color: "bg-orange-500" },
-  { value: "PL", label: "Played", color: "bg-red-500" },
-  { value: "PO", label: "Poor", color: "bg-red-800" },
+  { value: "MT", label: "Mint" },
+  { value: "NM", label: "Near Mint" },
+  { value: "EX", label: "Excellent" },
+  { value: "GD", label: "Good" },
+  { value: "LP", label: "Light Played" },
+  { value: "PL", label: "Played" },
+  { value: "PO", label: "Poor" },
 ] as const;
 
 export const SORTS = [

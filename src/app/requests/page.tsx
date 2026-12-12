@@ -49,10 +49,10 @@ type Entry = {
 };
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
-  pending: { label: "Offen", cls: "bg-amber-100 text-amber-800" },
-  accepted: { label: "Angenommen", cls: "bg-emerald-100 text-emerald-800" },
-  declined: { label: "Abgelehnt", cls: "bg-red-100 text-red-700" },
-  cancelled: { label: "Zurückgezogen", cls: "bg-gray-100 text-gray-600" },
+  pending: { label: "Offen", cls: "font-medium" },
+  accepted: { label: "Angenommen", cls: "font-medium text-ok" },
+  declined: { label: "Abgelehnt", cls: "text-muted" },
+  cancelled: { label: "Zurückgezogen", cls: "text-muted" },
 };
 
 const deleteDate = (iso: string) =>
@@ -101,10 +101,10 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       code: r.listing.card_code,
       details: r.is_trade ? (
         <>
-          <span className="font-semibold text-sky-700">
+          <span className="text-ink">
             Tausch gegen{" "}
             {r.trade ? (
-              <Link href={`/card/${r.trade.id}`} className="underline hover:text-pirate">
+              <Link href={`/card/${r.trade.id}`} className="link">
                 {r.trade_quantity}× {r.trade.card_name}
               </Link>
             ) : (
@@ -112,25 +112,25 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
             )}
           </span>
           {r.trade && (
-            <span className="ml-1 text-gray-500">
+            <span className="ml-1 text-muted">
               ({[r.trade.card_code, r.trade.condition, r.trade.language, r.trade.is_parallel && "Parallel"]
                 .filter(Boolean)
-                .join(" · ")}
-              {r.trade.price != null ? ` · Wert ${formatPrice(r.trade.price)}` : ""})
+                .join(", ")}
+              {r.trade.price != null ? `, Wert ${formatPrice(r.trade.price)}` : ""})
             </span>
           )}
           {r.status === "pending" && r.trade && (r.trade.status !== "active" || r.trade.quantity < r.trade_quantity) && (
-            <span className="ml-2 font-semibold text-red-600">⚠ Tauschkarte nicht mehr verfügbar</span>
+            <span className="ml-2 font-medium text-alert">Tauschkarte nicht mehr verfügbar.</span>
           )}
-          <span className="ml-2 text-gray-500">
-            · Wert der gewünschten Karte: {r.listing.price != null ? formatPrice(r.listing.price) : "–"}
+          <span className="block">
+            Wert der gewünschten Karte: {r.listing.price != null ? formatPrice(r.listing.price) : "–"}
           </span>
         </>
       ) : (
         <>
           Wert: {r.listing.price != null ? `${formatPrice(r.listing.price)} / Stück` : "–"}
           {r.offered_price !== null && (
-            <span className="ml-2 font-semibold text-pirate">
+            <span className="ml-2 font-medium text-ink">
               Vorschlag: {formatPrice(r.offered_price)} / Stück
             </span>
           )}
@@ -140,7 +140,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       status: r.status,
       created_at: r.created_at,
       updated_at: r.updated_at,
-      person: incoming ? { label: "Von", p: r.buyer } : { label: "Besitzer", p: r.listing.seller },
+      person: incoming ? { label: "Von", p: r.buyer } : { label: "An", p: r.listing.seller },
       incoming,
     };
   });
@@ -161,14 +161,14 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       code: o.wanted.card_code,
       details: (
         <>
-          {facts.length > 0 && <span className="mr-2">{facts.join(" · ")}</span>}
+          {facts.length > 0 && <span className="mr-2">{facts.join(", ")}.</span>}
           Wert: {o.offered_value != null ? `${formatPrice(o.offered_value)} / Stück` : "offen"}
           {o.wanted.max_value != null && (
-            <span className="ml-2 text-gray-400">(gesucht bis {formatPrice(o.wanted.max_value)})</span>
+            <span className="ml-2 text-faint">(gesucht bis {formatPrice(o.wanted.max_value)})</span>
           )}
           {o.listing && (
-            <Link href={`/card/${o.listing.id}`} className="ml-2 font-medium text-navy-800 hover:text-pirate">
-              → Karte im Binder ansehen
+            <Link href={`/card/${o.listing.id}`} className="link ml-2">
+              Karte im Binder ansehen
             </Link>
           )}
         </>
@@ -177,44 +177,57 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       status: o.status,
       created_at: o.created_at,
       updated_at: o.updated_at,
-      person: incoming ? { label: "Von", p: o.offerer } : { label: "Sucht", p: o.wanted.user },
+      person: incoming ? { label: "Von", p: o.offerer } : { label: "An", p: o.wanted.user },
       incoming,
     };
   });
 
   const all = [...requests, ...offers].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const incoming = all.filter((e) => e.incoming);
-  const outgoing = all.filter((e) => !e.incoming);
+  // Offene Einträge zuerst, darin die neuesten oben
+  const byOpen = (a: Entry, b: Entry) => Number(b.status === "pending") - Number(a.status === "pending");
+  const incoming = all.filter((e) => e.incoming).sort(byOpen);
+  const outgoing = all.filter((e) => !e.incoming).sort(byOpen);
+  const waiting = incoming.filter((e) => e.status === "pending").length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-bold">Anfragen &amp; Angebote</h1>
-        <p className="text-sm text-gray-500">
-          <b>Anfrage</b> = jemand interessiert sich für eine Karte aus einem Binder. <b>Tausch</b> = jemand bietet
-          dafür eine Karte aus dem eigenen Binder. <b>Angebot</b> = jemand hat eine Karte, die gesucht wird. Erledigte
-          Einträge werden nach 30 Tagen automatisch gelöscht.
+        <h1 className="page-title">Anfragen</h1>
+        <p className="page-intro">
+          {waiting > 0
+            ? `${waiting} ${waiting === 1 ? "Eintrag wartet" : "Einträge warten"} auf deine Antwort.`
+            : "Gerade wartet nichts auf deine Antwort."}{" "}
+          Erledigte Einträge werden nach 30 Tagen automatisch gelöscht.
         </p>
       </div>
 
-      {errorMsg && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">⚠ {errorMsg}</p>
-      )}
+      {errorMsg && <p role="alert" className="border-l-2 border-alert pl-3 text-sm text-alert">{errorMsg}</p>}
 
-      <Section title="Eingehend" empty="Noch nichts eingegangen." entries={incoming} />
-      <Section title="Ausgehend" empty="Du hast noch keine Anfragen oder Angebote geschickt." entries={outgoing} />
+      <Section
+        title="An dich"
+        hint="Anfragen und Tauschvorschläge für deine Karten, Angebote auf deine Suchen."
+        empty="Noch nichts eingegangen."
+        entries={incoming}
+      />
+      <Section
+        title="Von dir"
+        hint="Was du anderen geschickt hast."
+        empty="Du hast noch keine Anfragen oder Angebote geschickt."
+        entries={outgoing}
+      />
     </div>
   );
 }
 
+const KIND_LABEL = (e: Entry) => (e.isTrade ? "Tausch" : e.kind === "request" ? "Anfrage" : "Angebot auf Suche");
+
 function Actions({ e }: { e: Entry }) {
   if (e.status !== "pending") return null;
-  const small = "!px-3 !py-1.5 text-xs";
   if (!e.incoming) {
     return (
       <form action={e.kind === "request" ? cancelRequest : cancelOffer}>
         <input type="hidden" name="id" value={e.id} />
-        <button className={`btn-secondary ${small}`}>Zurückziehen</button>
+        <button className="btn-secondary">Zurückziehen</button>
       </form>
     );
   }
@@ -222,67 +235,51 @@ function Actions({ e }: { e: Entry }) {
     <div className="flex gap-2">
       <form action={e.kind === "request" ? acceptRequest : acceptOffer}>
         <input type="hidden" name="id" value={e.id} />
-        <button className={`btn bg-emerald-600 text-white hover:bg-emerald-700 ${small}`}>Annehmen</button>
+        <button className="btn-primary">Annehmen</button>
       </form>
       <form action={e.kind === "request" ? declineRequest : declineOffer}>
         <input type="hidden" name="id" value={e.id} />
-        <button className={`btn-secondary ${small}`}>Ablehnen</button>
+        <button className="btn-secondary">Ablehnen</button>
       </form>
     </div>
   );
 }
 
-function Section({ title, empty, entries }: { title: string; empty: string; entries: Entry[] }) {
+function Section({ title, hint, empty, entries }: { title: string; hint: string; empty: string; entries: Entry[] }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
+      <p className="mb-3 text-sm text-muted">{hint}</p>
       {entries.length === 0 ? (
-        <div className="card p-6 text-sm text-gray-500">{empty}</div>
+        <p className="border-t border-line pt-4 text-sm text-muted">{empty}</p>
       ) : (
-        <div className="space-y-3">
+        <ul className="divide-y divide-line border-y border-line">
           {entries.map((e) => (
-            <div key={e.key} className="card p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <span
-                    className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold ${
-                      e.isTrade
-                        ? "bg-sky-600 text-white"
-                        : e.kind === "request"
-                          ? "bg-navy-900 text-straw"
-                          : "bg-straw text-navy-950"
-                    }`}
-                  >
-                    {e.isTrade ? "TAUSCH" : e.kind === "request" ? "ANFRAGE" : "ANGEBOT"}
-                  </span>
-                  <Link href={e.href} className="font-semibold hover:text-pirate">
+            <li key={e.key} className={`grid gap-3 py-4 sm:grid-cols-[1fr_auto] ${e.status === "pending" ? "" : "text-muted"}`}>
+              <div className="min-w-0">
+                <p className="text-xs text-muted">
+                  {KIND_LABEL(e)}, {formatDate(e.created_at)}
+                </p>
+                <p className="mt-0.5">
+                  <Link href={e.href} className="font-medium text-ink hover:underline">
                     {e.title}
                   </Link>
-                  {e.code && <span className="ml-2 font-mono text-xs text-gray-500">{e.code}</span>}
-                  <p className="mt-1 text-sm text-gray-600">
-                    {e.details}
-                    <span className="ml-2 text-gray-400">· {formatDate(e.created_at)}</span>
-                    {e.status !== "pending" && (
-                      <span className="ml-2 text-gray-400">
-                        · wird ab {formatDate(deleteDate(e.updated_at))} gelöscht
-                      </span>
-                    )}
-                  </p>
-                </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[e.status].cls}`}>
-                  {STATUS[e.status].label}
-                </span>
-              </div>
-              {e.message && (
-                <p className="mt-2 rounded-lg bg-gray-50 p-2.5 text-sm text-gray-700">„{e.message}“</p>
-              )}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  {e.code && <span className="ml-2 text-xs text-muted">{e.code}</span>}
+                </p>
+                <p className="mt-1 text-sm text-muted">{e.details}</p>
+                {e.message && <p className="mt-2 text-sm text-ink">„{e.message}“</p>}
                 <PersonLine label={e.person.label} p={e.person.p} />
-                <Actions e={e} />
               </div>
-            </div>
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                <p className={`text-sm ${STATUS[e.status].cls}`}>{STATUS[e.status].label}</p>
+                <Actions e={e} />
+                {e.status !== "pending" && (
+                  <p className="text-xs text-faint">wird ab {formatDate(deleteDate(e.updated_at))} gelöscht</p>
+                )}
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );
@@ -291,12 +288,12 @@ function Section({ title, empty, entries }: { title: string; empty: string; entr
 function PersonLine({ label, p }: { label: string; p: Person }) {
   if (!p) return null;
   return (
-    <p className="text-sm text-gray-600">
-      {label}:{" "}
-      <Link href={`/u/${p.username}`} className="font-semibold text-gray-900 hover:text-pirate">
+    <p className="mt-2 text-sm text-muted">
+      {label}{" "}
+      <Link href={`/u/${p.username}`} className="link">
         {p.display_name || p.username}
       </Link>
-      {p.contact && <span className="ml-2 text-gray-500">💬 {p.contact}</span>}
+      {p.contact && <span>, Kontakt: {p.contact}</span>}
     </p>
   );
 }

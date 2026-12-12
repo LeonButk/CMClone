@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/actions/auth";
+import { NavLinks } from "./nav-links";
 import { MobileMenu } from "./mobile-menu";
 
 export async function Header() {
@@ -34,54 +35,27 @@ export async function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-navy-950 text-white shadow-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-straw text-sm font-black text-navy-950">
-            FB
-          </span>
-          <span className="text-lg">
-            Flex <span className="text-straw">Binder</span>
-          </span>
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4">
+        <Link href="/" className="text-base font-bold tracking-tight">
+          Flex Binder
         </Link>
 
         {user && user.ban && (
           <form action={logout} className="ml-auto">
-            <button className="rounded-md px-3 py-1.5 text-sm text-gray-400 hover:bg-white/10 hover:text-white">
-              Abmelden
-            </button>
+            <button className="text-sm text-muted hover:text-ink">Abmelden</button>
           </form>
         )}
 
         {user && !user.ban && (
           <>
-            <nav className="hidden flex-1 items-center gap-1 md:flex">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="relative rounded-md px-3 py-1.5 text-sm text-gray-200 hover:bg-white/10 hover:text-white"
-                >
-                  {l.label}
-                  {!!l.badge && (
-                    <span className="ml-1.5 rounded-full bg-pirate px-1.5 py-0.5 text-[10px] font-bold">
-                      {l.badge}
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </nav>
-            <div className="hidden items-center gap-2 md:flex">
-              <Link
-                href="/profile"
-                className="rounded-md px-3 py-1.5 text-sm text-gray-200 hover:bg-white/10"
-              >
+            <NavLinks links={links} />
+            <div className="ml-auto hidden items-center gap-5 text-sm md:flex">
+              <Link href="/profile" className="text-muted hover:text-ink">
                 @{user.profile?.username ?? "profil"}
               </Link>
               <form action={logout}>
-                <button className="rounded-md px-3 py-1.5 text-sm text-gray-400 hover:bg-white/10 hover:text-white">
-                  Abmelden
-                </button>
+                <button className="text-muted hover:text-ink">Abmelden</button>
               </form>
             </div>
             <MobileMenu

@@ -8,7 +8,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const [state, action] = useActionState(login, undefined);
   return (
     <form action={action} className="space-y-4">
-      {notice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p>}
+      {notice && <p className="border-l-2 border-ink pl-3 text-sm">{notice}</p>}
       <input type="hidden" name="next" value={next} />
       <div>
         <label className="label" htmlFor="email">E-Mail</label>

@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="card mx-auto mt-10 max-w-md p-10 text-center">
-      <p className="text-5xl font-black text-straw">404</p>
-      <p className="mt-2 font-semibold">Hier ist kein Schatz vergraben.</p>
-      <Link href="/" className="btn-primary mt-6">Zur Startseite</Link>
+    <div className="mx-auto mt-4 max-w-md">
+      <h1 className="page-title">Seite nicht gefunden</h1>
+      <p className="page-intro">Die Karte oder Seite gibt es nicht (mehr). Vielleicht wurde sie gelöscht.</p>
+      <Link href="/" className="btn-secondary mt-6">Zu „Ausstellen“</Link>
     </div>
   );
 }

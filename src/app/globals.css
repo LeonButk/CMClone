@@ -1,40 +1,60 @@
 @import "tailwindcss";
 
+/*
+  Flex Binder – reduziertes Design
+  Schwarz/Weiß als Grundlage. Blau bedeutet immer: hier kannst du etwas tun.
+  Rot nur für Zähler und Fehler, Grün nur für "angenommen".
+*/
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-navy-950: #0b1424;
-  --color-navy-900: #111d33;
-  --color-navy-800: #1a2a47;
-  --color-straw: #e8b931;
-  --color-straw-dark: #c99a14;
-  --color-pirate: #c8102e;
-  --color-pirate-dark: #a00d25;
+  --font-sans: var(--font-public-sans);
+  --color-ink: #000000;
+  --color-muted: #5f5f5f;
+  --color-faint: #8a8a8a;
+  --color-line: #e3e3e3;
+  --color-soft: #f5f5f5;
+  --color-action: #0040e0;
+  --color-action-dark: #0030a8;
+  --color-alert: #d01c1c;
+  --color-ok: #12703a;
 }
 
-body {
-  background: #f4f5f8;
-  color: #111827;
+html {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-navy-800 focus:ring-2 focus:ring-navy-800/20;
+  @apply w-full rounded border border-line bg-white px-3 py-2 text-sm outline-none placeholder:text-faint focus:border-action;
 }
 @utility label {
-  @apply mb-1 block text-sm font-medium text-gray-700;
+  @apply mb-1 block text-sm font-medium;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-pirate text-white hover:bg-pirate-dark;
+  @apply btn bg-action text-white hover:bg-action-dark;
 }
 @utility btn-secondary {
-  @apply btn border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+  @apply btn border border-line bg-white text-ink hover:border-ink;
 }
-@utility btn-dark {
-  @apply btn bg-navy-900 text-white hover:bg-navy-800;
+@utility btn-danger {
+  @apply btn border border-line bg-white text-alert hover:border-alert;
+}
+@utility link {
+  @apply text-action underline-offset-2 hover:underline;
 }
 @utility card {
-  @apply rounded-xl border border-gray-200 bg-white shadow-sm;
+  @apply rounded border border-line bg-white;
+}
+@utility page-title {
+  @apply text-2xl font-semibold tracking-tight;
+}
+@utility page-intro {
+  @apply mt-1 max-w-xl text-sm text-muted;
 }

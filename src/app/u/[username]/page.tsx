@@ -31,42 +31,41 @@ export default async function UserPage({ params }: PageProps<"/u/[username]">) {
     .order("created_at", { ascending: false });
   const wanted = (wantedData ?? []) as WantedWithUser[];
 
+  const name = profile.display_name || profile.username;
+
   return (
-    <div className="space-y-6">
-      <div className="card flex flex-wrap items-center gap-4 p-5">
-        <div className="grid h-14 w-14 place-items-center rounded-full bg-navy-900 text-xl font-bold text-straw">
-          {(profile.display_name || profile.username).slice(0, 1).toUpperCase()}
-        </div>
-        <div>
-          <h1 className="text-xl font-bold">{profile.display_name || profile.username}</h1>
-          <p className="text-sm text-gray-500">
-            @{profile.username} · dabei seit {formatDate(profile.created_at)}
-            {profile.city && ` · 📍 ${profile.city}`}
-          </p>
-          {profile.contact && <p className="text-sm text-gray-600">💬 {profile.contact}</p>}
-        </div>
+    <div className="space-y-10">
+      <div>
+        <h1 className="page-title">{name}</h1>
+        <p className="page-intro">
+          @{profile.username}
+          {profile.city && `, ${profile.city}`}. Dabei seit {formatDate(profile.created_at)}.
+        </p>
+        {profile.contact && <p className="mt-1 text-sm text-muted">Kontakt: {profile.contact}</p>}
       </div>
 
-      <h2 className="text-lg font-semibold">Binder ({listings.length})</h2>
-      {listings.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-gray-500">Noch keine Karten ausgestellt.</div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {listings.map((l) => (
-            <ListingCard key={l.id} listing={l} />
-          ))}
-        </div>
-      )}
+      <section className="border-t border-line pt-6">
+        <h2 className="mb-4 text-base font-semibold">Binder ({listings.length})</h2>
+        {listings.length === 0 ? (
+          <p className="text-sm text-muted">Noch keine Karten ausgestellt.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {listings.map((l) => (
+              <ListingCard key={l.id} listing={l} />
+            ))}
+          </div>
+        )}
+      </section>
 
       {wanted.length > 0 && (
-        <>
-          <h2 className="text-lg font-semibold">Sucht noch ({wanted.length})</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <section className="border-t border-line pt-6">
+          <h2 className="mb-4 text-base font-semibold">Sucht noch ({wanted.length})</h2>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {wanted.map((w) => (
               <WantedCardTile key={w.id} wanted={w} />
             ))}
           </div>
-        </>
+        </section>
       )}
     </div>
   );

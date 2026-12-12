@@ -8,14 +8,12 @@ export default async function ProfilePage() {
   const user = await requireUser();
   if (!user.profile) notFound();
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="mx-auto max-w-md space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Dein Profil</h1>
-        <p className="text-sm text-gray-600">{user.email}</p>
+        <h1 className="page-title">Profil</h1>
+        <p className="page-intro">{user.email}</p>
       </div>
-      <div className="card p-6">
-        <ProfileForm profile={user.profile} />
-      </div>
+      <ProfileForm profile={user.profile} />
     </div>
   );
 }

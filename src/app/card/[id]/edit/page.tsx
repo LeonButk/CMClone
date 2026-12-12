@@ -20,11 +20,9 @@ export default async function EditCardPage({ params }: PageProps<"/card/[id]/edi
   if (!listing) notFound();
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Karte bearbeiten</h1>
-      <div className="card p-5 sm:p-6">
-        <ListingForm userId={user.id} listing={listing} action={updateListing} />
-      </div>
+    <div className="space-y-8">
+      <h1 className="page-title">Karte bearbeiten</h1>
+      <ListingForm userId={user.id} listing={listing} action={updateListing} />
     </div>
   );
 }

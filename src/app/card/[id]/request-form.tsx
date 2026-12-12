@@ -26,39 +26,47 @@ export function RequestForm({ listingId, maxQuantity, myCards }: Props) {
 
   if (state?.success) return <FormMessage state={state} />;
 
-  const tab = (m: typeof mode, label: string) => (
-    <button
-      type="button"
-      onClick={() => setMode(m)}
-      className={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-        mode === m ? "bg-white text-navy-900 shadow" : "text-gray-500 hover:text-gray-800"
+  const choice = (m: typeof mode, label: string, hint: string) => (
+    <label
+      className={`flex cursor-pointer flex-col rounded border px-3 py-2 text-sm ${
+        mode === m ? "border-ink" : "border-line hover:border-faint"
       }`}
     >
-      {label}
-    </button>
+      <span className="flex items-center gap-2 font-medium">
+        <input
+          type="radio"
+          name="mode_choice"
+          checked={mode === m}
+          onChange={() => setMode(m)}
+          className="accent-action"
+        />
+        {label}
+      </span>
+      <span className="pl-5 text-xs text-muted">{hint}</span>
+    </label>
   );
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="listing_id" value={listingId} />
       <input type="hidden" name="mode" value={mode} />
 
-      <div className="flex gap-1 rounded-lg bg-gray-100 p-1">
-        {tab("request", "Anfrage")}
-        {tab("trade", "🔄 Tausch vorschlagen")}
-      </div>
+      <fieldset className="grid gap-2 sm:grid-cols-2">
+        <legend className="sr-only">Art der Anfrage</legend>
+        {choice("request", "Anfrage", "Du fragst, ob du die Karte haben kannst.")}
+        {choice("trade", "Tausch", "Du bietest eine Karte aus deinem Binder an.")}
+      </fieldset>
 
       {mode === "trade" && (
-        <div className="space-y-3 rounded-lg border border-straw/60 bg-amber-50/50 p-3">
+        <div className="space-y-3">
           {myCards.length === 0 ? (
-            <p className="text-sm text-gray-600">
-              Du hast noch keine Karten in deinem Binder. Leg zuerst eine Karte in deinen Binder, die du tauschen
-              würdest.
+            <p className="text-sm text-muted">
+              Du hast noch keine Karten in deinem Binder. Leg zuerst eine Karte aus, die du tauschen würdest.
             </p>
           ) : (
             <>
               <div>
-                <label className="label" htmlFor="trade_listing_id">Ich gebe dir dafür …</label>
+                <label className="label" htmlFor="trade_listing_id">Ich gebe dir dafür</label>
                 <select
                   id="trade_listing_id"
                   name="trade_listing_id"
@@ -67,13 +75,13 @@ export function RequestForm({ listingId, maxQuantity, myCards }: Props) {
                   required
                   className="input"
                 >
-                  <option value="">– Karte aus meinem Binder wählen –</option>
+                  <option value="">Karte aus meinem Binder wählen</option>
                   {myCards.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.card_name}
-                      {c.card_code ? ` (${c.card_code})` : ""} · {c.condition} · {c.language}
-                      {c.is_parallel ? " · Parallel" : ""}
-                      {c.price != null ? ` · ${formatPrice(c.price)}` : ""}
+                      {c.card_code ? ` (${c.card_code})` : ""}, {c.condition}, {c.language}
+                      {c.is_parallel ? ", Parallel" : ""}
+                      {c.price != null ? `, ${formatPrice(c.price)}` : ""}
                     </option>
                   ))}
                 </select>
@@ -99,7 +107,7 @@ export function RequestForm({ listingId, maxQuantity, myCards }: Props) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label" htmlFor="quantity">{mode === "trade" ? "… für Anzahl dieser Karte" : "Anzahl"}</label>
+          <label className="label" htmlFor="quantity">{mode === "trade" ? "Anzahl dieser Karte" : "Anzahl"}</label>
           <input id="quantity" name="quantity" type="number" min={1} max={maxQuantity} defaultValue={1} className="input" />
         </div>
         {mode === "request" && (
@@ -127,7 +135,7 @@ export function RequestForm({ listingId, maxQuantity, myCards }: Props) {
       </div>
 
       <FormMessage state={state} />
-      <SubmitButton pendingText="Wird gesendet…">
+      <SubmitButton className="btn-primary" pendingText="Wird gesendet…">
         {mode === "trade" ? "Tausch vorschlagen" : "Anfrage senden"}
       </SubmitButton>
     </form>

@@ -2,43 +2,36 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { WantedWithUser } from "@/lib/types";
 import { CardImage } from "./card-image";
-import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "./badges";
+import { CardAttributes } from "./badges";
 
 export function WantedCardTile({ wanted }: { wanted: WantedWithUser }) {
   const found = wanted.status === "found";
   return (
-    <Link
-      href={`/wanted/${wanted.id}`}
-      className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md"
-    >
+    <Link href={`/wanted/${wanted.id}`} className="group flex flex-col">
       <div className="relative">
-        <CardImage path={wanted.image_path} alt={wanted.card_name} />
-        <span className="absolute left-2 top-2 rounded-full bg-straw px-2 py-0.5 text-[11px] font-bold text-navy-950 shadow">
-          Gesucht
-        </span>
+        <CardImage path={wanted.image_path} alt={wanted.card_name} className={found ? "opacity-40" : ""} />
         {found && (
-          <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-black uppercase tracking-widest text-white">
+          <span className="absolute left-2 top-2 rounded-sm bg-white px-1.5 py-0.5 text-xs font-medium">
             Gefunden
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <div className="flex flex-wrap gap-1">
-          <RarityBadge value={wanted.rarity} />
-          {wanted.min_condition && <ConditionBadge value={wanted.min_condition} />}
-          {wanted.language && <LanguageBadge value={wanted.language} />}
-          <ParallelBadge show={wanted.is_parallel} />
-        </div>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-pirate">
-          {wanted.card_name}
-        </h3>
-        {wanted.card_code && <p className="font-mono text-xs text-gray-500">{wanted.card_code}</p>}
-        <div className="mt-auto flex items-end justify-between pt-1">
-          <span className="text-sm font-semibold text-navy-900">
-            {wanted.max_value != null ? `bis ${formatPrice(wanted.max_value)}` : "Wert offen"}
+      <div className="mt-2 flex flex-1 flex-col">
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{wanted.card_name}</h3>
+        <CardAttributes
+          className="mt-0.5"
+          code={wanted.card_code}
+          rarity={wanted.rarity}
+          condition={wanted.min_condition ? `mind. ${wanted.min_condition}` : null}
+          language={wanted.language}
+          parallel={wanted.is_parallel}
+        />
+        <div className="mt-auto flex items-baseline justify-between gap-2 pt-1.5 text-sm">
+          <span className="tabular-nums">
+            {wanted.max_value != null ? `bis ${formatPrice(wanted.max_value)}` : <span className="text-faint">Wert offen</span>}
           </span>
-          <span className="text-xs text-gray-500">
-            {wanted.quantity > 1 ? `${wanted.quantity}× · ` : ""}@{wanted.user?.username}
+          <span className="truncate text-xs text-muted">
+            {wanted.quantity > 1 ? `${wanted.quantity}×, ` : ""}@{wanted.user?.username}
           </span>
         </div>
       </div>

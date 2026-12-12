@@ -11,7 +11,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     <form action={action} className="space-y-4">
       <div>
         <span className="label">Benutzername</span>
-        <p className="text-sm text-gray-700">@{profile.username}</p>
+        <p className="text-sm text-ink">@{profile.username}</p>
       </div>
       <div>
         <label className="label" htmlFor="display_name">Anzeigename</label>
@@ -19,8 +19,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       <div>
         <label className="label" htmlFor="contact">Kontakt</label>
-        <input id="contact" name="contact" maxLength={200} defaultValue={profile.contact ?? ""} className="input" placeholder="z.B. Discord: luffy123 · WhatsApp-Gruppe" />
-        <p className="mt-1 text-xs text-gray-500">Sehen alle eingeloggten Freunde – so können sie dich erreichen.</p>
+        <input id="contact" name="contact" maxLength={200} defaultValue={profile.contact ?? ""} className="input" placeholder="z.B. Discord: luffy123" />
+        <p className="mt-1 text-xs text-muted">Sehen alle eingeloggten Freunde – so können sie dich erreichen.</p>
       </div>
       <div>
         <label className="label" htmlFor="city">Ort</label>

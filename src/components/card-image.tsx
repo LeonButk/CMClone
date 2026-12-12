@@ -14,14 +14,9 @@ export function CardImage({
   if (!url) {
     return (
       <div
-        className={`grid aspect-[63/88] place-items-center bg-gradient-to-br from-navy-800 to-navy-950 text-center ${className}`}
+        className={`grid aspect-[63/88] place-items-center rounded-[3px] border border-line bg-soft px-3 text-center text-xs text-faint ${className}`}
       >
-        <div className="px-3">
-          <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full border-2 border-straw/60 text-xs font-black text-straw/80">
-            FB
-          </div>
-          <p className="line-clamp-3 text-xs font-medium text-gray-300">{alt}</p>
-        </div>
+        Kein Bild
       </div>
     );
   }
@@ -30,7 +25,7 @@ export function CardImage({
       src={url}
       alt={alt}
       loading="lazy"
-      className={`aspect-[63/88] w-full bg-gray-100 object-cover ${className}`}
+      className={`aspect-[63/88] w-full rounded-[3px] bg-soft object-cover ${className}`}
     />
   );
 }

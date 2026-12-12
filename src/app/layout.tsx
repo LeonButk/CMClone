@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { BanGate } from "@/components/ban-gate";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const publicSans = Public_Sans({ variable: "--font-public-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Flex Binder", template: "%s · Flex Binder" },
+  title: { default: "Flex Binder", template: "%s – Flex Binder" },
   description: "Zeigt euch gegenseitig eure One Piece Kartensammlungen.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="de" className={`${publicSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
           <BanGate>{children}</BanGate>
         </main>
-        <footer className="py-6 text-center text-xs text-gray-400">
-          Flex Binder · private Sammlungs-Plattform unter Freunden · keine Verkaufsplattform – angegebene Werte sind persönliche Sammlerwerte
+        <footer className="mx-auto w-full max-w-6xl px-4">
+          <p className="border-t border-line py-6 text-xs text-faint">
+            Flex Binder ist eine private Sammlungs-Plattform unter Freunden, keine Verkaufsplattform. Angegebene Werte
+            sind persönliche Sammlerwerte.
+          </p>
         </footer>
       </body>
     </html>

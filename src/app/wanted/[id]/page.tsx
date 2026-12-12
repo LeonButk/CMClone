@@ -7,7 +7,6 @@ import { formatDate, formatPrice } from "@/lib/format";
 import type { Listing, ListingWithSeller, WantedWithUser } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
 import { ListingCard } from "@/components/listing-card";
-import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "@/components/badges";
 import { deleteWanted, setWantedStatus } from "@/app/actions/wanted";
 import { OfferForm } from "./offer-form";
 
@@ -80,7 +79,7 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
   }
 
   const rows: [string, React.ReactNode][] = [
-    ["Kartennummer", wanted.card_code ? <span className="font-mono">{wanted.card_code}</span> : "–"],
+    ["Kartennummer", wanted.card_code ? wanted.card_code : "–"],
     ["Set", wanted.set_name ?? "–"],
     ["Seltenheit", wanted.rarity ? `${wanted.rarity} – ${labelOf(RARITIES, wanted.rarity)}` : "egal"],
     ["Mind. Zustand", wanted.min_condition ? `${wanted.min_condition} – ${labelOf(CONDITIONS, wanted.min_condition)}` : "egal"],
@@ -90,81 +89,65 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
     ["Gesucht seit", formatDate(wanted.created_at)],
   ];
 
+  const owner = wanted.user;
+
   return (
     <div className="space-y-6">
-      <Link href="/wanted" className="text-sm text-gray-500 hover:text-pirate">← Zurück zu „Ich suche“</Link>
+      <Link href="/wanted" className="link text-sm">Zurück zu „Ich suche“</Link>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr]">
-        <div className="card overflow-hidden">
-          <CardImage path={wanted.image_path} alt={wanted.card_name} />
-        </div>
+      <div className="grid gap-8 md:grid-cols-[minmax(0,300px)_1fr]">
+        <CardImage path={wanted.image_path} alt={wanted.card_name} className={found ? "opacity-40" : ""} />
 
-        <div className="space-y-4">
-          <div className="card p-5">
-            <div className="flex flex-wrap gap-1.5">
-              <span className="rounded bg-straw px-1.5 py-0.5 text-[11px] font-bold text-navy-950">GESUCHT</span>
-              <RarityBadge value={wanted.rarity} />
-              {wanted.min_condition && <ConditionBadge value={wanted.min_condition} />}
-              {wanted.language && <LanguageBadge value={wanted.language} />}
-              <ParallelBadge show={wanted.is_parallel} />
-              {found && <span className="rounded bg-gray-800 px-1.5 py-0.5 text-[11px] font-bold text-white">GEFUNDEN</span>}
-            </div>
-            <h1 className="mt-2 text-2xl font-bold">{wanted.card_name}</h1>
-            <p className="mt-2 text-xl font-bold text-navy-900">
-              {wanted.max_value != null ? `Ist mir bis zu ${formatPrice(wanted.max_value)} wert` : "Wert: offen"}
+        <div className="max-w-2xl space-y-8">
+          <div>
+            <p className="text-sm text-muted">Gesucht</p>
+            <h1 className="page-title">{wanted.card_name}</h1>
+            <p className="mt-2 text-lg tabular-nums">
+              {wanted.max_value != null ? (
+                <>
+                  bis {formatPrice(wanted.max_value)} <span className="text-sm text-muted">ist es der Person wert</span>
+                </>
+              ) : (
+                <span className="text-sm text-muted">Kein Wert angegeben</span>
+              )}
             </p>
-            <dl className="mt-4 grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
-              {rows.map(([k, v]) => (
-                <div key={k} className="flex justify-between border-b border-gray-100 py-2">
-                  <dt className="text-gray-500">{k}</dt>
-                  <dd className="text-right font-medium">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            {wanted.comment && (
-              <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-                <span className="font-semibold">Kommentar: </span>
-                {wanted.comment}
-              </p>
-            )}
-          </div>
-
-          <div className="card p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Gesucht von</h2>
-            <Link href={`/u/${wanted.user?.username}`} className="mt-1 block text-lg font-semibold hover:text-pirate">
-              {wanted.user?.display_name || wanted.user?.username}{" "}
-              <span className="text-sm font-normal text-gray-500">@{wanted.user?.username}</span>
-            </Link>
-            {wanted.user?.city && <p className="text-sm text-gray-600">📍 {wanted.user.city}</p>}
-            {wanted.user?.contact && <p className="text-sm text-gray-600">💬 {wanted.user.contact}</p>}
+            <p className="mt-3 text-sm">
+              Gesucht von{" "}
+              <Link href={`/u/${owner?.username}`} className="link">
+                {owner?.display_name || owner?.username} (@{owner?.username})
+              </Link>
+              {owner?.city && <span className="text-muted">, {owner.city}</span>}
+            </p>
+            {owner?.contact && <p className="mt-1 text-sm text-muted">Kontakt: {owner.contact}</p>}
+            {found && <p className="mt-3 text-sm font-medium">Diese Karte wurde schon gefunden.</p>}
           </div>
 
           {isOwner ? (
-            <div className="card flex flex-wrap gap-2 p-5">
-              <Link href={`/wanted/${wanted.id}/edit`} className="btn-dark">Bearbeiten</Link>
+            <section className="flex flex-wrap gap-2">
+              <Link href={`/wanted/${wanted.id}/edit`} className="btn-secondary">Bearbeiten</Link>
               <form action={setWantedStatus}>
                 <input type="hidden" name="id" value={wanted.id} />
                 <input type="hidden" name="status" value={found ? "active" : "found"} />
-                <button className="btn-secondary">{found ? "Wieder suchen" : "Gefunden ✓"}</button>
+                <button className="btn-secondary">{found ? "Wieder suchen" : "Als gefunden markieren"}</button>
               </form>
               <form action={deleteWanted}>
                 <input type="hidden" name="id" value={wanted.id} />
-                <button className="btn border border-red-200 bg-white text-red-600 hover:bg-red-50">Löschen</button>
+                <button className="btn-danger">Löschen</button>
               </form>
-              <Link href="/requests" className="btn-secondary ml-auto">
-                {openOffers > 0 ? `${openOffers} ${openOffers === 1 ? "offenes Angebot" : "offene Angebote"} ansehen` : "Angebote ansehen"}
+              <Link href="/requests" className="link self-center px-2 text-sm">
+                {openOffers > 0
+                  ? `${openOffers} ${openOffers === 1 ? "offenes Angebot" : "offene Angebote"} ansehen`
+                  : "Angebote ansehen"}
               </Link>
-            </div>
-          ) : found ? (
-            <div className="card p-5 text-sm text-gray-600">Diese Karte wurde schon gefunden.</div>
-          ) : pendingMine ? (
-            <div className="card p-5 text-sm text-gray-600">
+            </section>
+          ) : found ? null : pendingMine ? (
+            <p className="border-l-2 border-ink pl-3 text-sm">
               Du hast bereits ein offenes Angebot auf diese Suche.{" "}
-              <Link href="/requests" className="font-semibold text-pirate hover:underline">Zu meinen Angeboten</Link>
-            </div>
+              <Link href="/requests" className="link">Zu meinen Angeboten</Link>
+            </p>
           ) : (
-            <div className="card p-5">
-              <h2 className="mb-3 font-semibold">Du hast diese Karte? Schick ein Angebot</h2>
+            <section className="border-t border-line pt-6">
+              <h2 className="mb-4 text-base font-semibold">Du hast diese Karte? Schick ein Angebot</h2>
               <OfferForm
                 wantedId={wanted.id}
                 maxQuantity={wanted.quantity}
@@ -172,23 +155,39 @@ export default async function WantedDetailPage({ params }: PageProps<"/wanted/[i
                 parallelRequired={wanted.is_parallel}
                 myCards={myCards}
               />
-              <p className="mt-3 text-xs text-gray-500">
-                @{wanted.user?.username} sieht dein Angebot unter „Anfragen“ und kann es annehmen. Alles Weitere
-                klärt ihr direkt untereinander.
+              <p className="mt-3 text-xs text-muted">
+                @{owner?.username} sieht dein Angebot unter „Anfragen“ und kann es annehmen. Alles Weitere klärt ihr
+                direkt.
               </p>
-            </div>
+            </section>
           )}
+
+          <section className="border-t border-line pt-6">
+            <h2 className="mb-2 text-base font-semibold">Was gesucht wird</h2>
+            <dl className="grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 border-b border-line py-2">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="text-right">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {wanted.comment && (
+              <p className="mt-4 text-sm">
+                <span className="text-muted">Kommentar: </span>
+                {wanted.comment}
+              </p>
+            )}
+          </section>
         </div>
       </div>
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Passende Karten in euren Bindern ({matches.length})</h2>
+      <section className="border-t border-line pt-6">
+        <h2 className="mb-4 text-base font-semibold">Passende Karten in euren Bindern ({matches.length})</h2>
         {matches.length === 0 ? (
-          <div className="card p-6 text-sm text-gray-500">
-            Gerade hat niemand diese Karte ausgestellt.
-          </div>
+          <p className="text-sm text-muted">Gerade hat niemand diese Karte ausgestellt.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {matches.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}

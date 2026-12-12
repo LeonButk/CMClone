@@ -54,86 +54,85 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
     return `/?${params.toString()}`;
   };
 
+  const filtered = !!(q || rarity || language || condition || parallel || showSold || sort !== "new");
+
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 px-6 py-8 text-white">
-        <h1 className="text-2xl font-bold sm:text-3xl">
-          Ausstellen <span className="text-straw">– eure Binder</span>
-        </h1>
-        <p className="mt-1 max-w-xl text-sm text-gray-300">
-          Zeigt her, was ihr gezogen habt! Stöbert durch die Sammlungen eurer Freunde und schickt eine Anfrage, wenn euch eine Karte gefällt.
-        </p>
-
-        <form className="mt-5 grid gap-2 sm:grid-cols-[1fr_auto]" action="/">
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Kartenname, Code (z.B. OP05-119) oder Set…"
-            className="input !border-transparent text-gray-900"
-          />
-          <button className="btn bg-straw text-navy-950 hover:bg-straw-dark">Suchen</button>
-
-          <div className="col-span-full mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <select name="rarity" defaultValue={rarity} className="input !border-transparent text-gray-900">
-              <option value="">Alle Seltenheiten</option>
-              {RARITIES.map((r) => (
-                <option key={r.value} value={r.value}>{r.value} – {r.label}</option>
-              ))}
-            </select>
-            <select name="language" defaultValue={language} className="input !border-transparent text-gray-900">
-              <option value="">Alle Sprachen</option>
-              {LANGUAGES.map((l) => (
-                <option key={l.value} value={l.value}>{l.label}</option>
-              ))}
-            </select>
-            <select name="condition" defaultValue={condition} className="input !border-transparent text-gray-900">
-              <option value="">Jeder Zustand</option>
-              {CONDITIONS.map((c) => (
-                <option key={c.value} value={c.value}>{c.value} – {c.label}</option>
-              ))}
-            </select>
-            <select name="sort" defaultValue={sort} className="input !border-transparent text-gray-900">
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-span-full flex flex-wrap gap-4 text-sm text-gray-300">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="parallel" value="1" defaultChecked={parallel} className="accent-straw" />
-              Nur Parallel / Alt Art
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="sold" value="1" defaultChecked={showSold} className="accent-straw" />
-              Vergebene anzeigen
-            </label>
-          </div>
-        </form>
-      </section>
-
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-600">
-          {total} {total === 1 ? "Karte" : "Karten"}
-          {(q || rarity || language || condition || parallel) && (
-            <Link href="/" className="ml-3 text-pirate hover:underline">Filter zurücksetzen</Link>
-          )}
-        </p>
-        <Link href="/add" className="btn-primary">+ Karte ausstellen</Link>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="page-title">Ausstellen</h1>
+          <p className="page-intro">
+            Die Sammlungen eurer Freunde. Öffne eine Karte, um eine Anfrage oder einen Tausch zu schicken.
+          </p>
+        </div>
+        <Link href="/add" className="btn-primary">Karte ausstellen</Link>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Fehler beim Laden: {error.message}
-        </p>
-      )}
+      <form action="/" className="space-y-3 border-y border-line py-4">
+        <div className="flex gap-2">
+          <input
+            name="q"
+            type="search"
+            defaultValue={q}
+            aria-label="Suche"
+            placeholder="Kartenname, Code (z.B. OP05-119) oder Set"
+            className="input"
+          />
+          <button className="btn-secondary">Suchen</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select name="rarity" defaultValue={rarity} aria-label="Seltenheit" className="input w-auto flex-1 sm:flex-none">
+            <option value="">Alle Seltenheiten</option>
+            {RARITIES.map((r) => (
+              <option key={r.value} value={r.value}>{r.value} – {r.label}</option>
+            ))}
+          </select>
+          <select name="language" defaultValue={language} aria-label="Sprache" className="input w-auto flex-1 sm:flex-none">
+            <option value="">Alle Sprachen</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.value} value={l.value}>{l.label}</option>
+            ))}
+          </select>
+          <select name="condition" defaultValue={condition} aria-label="Zustand" className="input w-auto flex-1 sm:flex-none">
+            <option value="">Jeder Zustand</option>
+            {CONDITIONS.map((c) => (
+              <option key={c.value} value={c.value}>{c.value} – {c.label}</option>
+            ))}
+          </select>
+          <select name="sort" defaultValue={sort} aria-label="Sortierung" className="input w-auto flex-1 sm:flex-none">
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
+          </select>
+          <label className="flex items-center gap-2 px-1 text-sm">
+            <input type="checkbox" name="parallel" value="1" defaultChecked={parallel} className="accent-action" />
+            Nur Parallel / Alt Art
+          </label>
+          <label className="flex items-center gap-2 px-1 text-sm">
+            <input type="checkbox" name="sold" value="1" defaultChecked={showSold} className="accent-action" />
+            Vergebene anzeigen
+          </label>
+        </div>
+      </form>
+
+      <p className="text-sm text-muted">
+        {total} {total === 1 ? "Karte" : "Karten"}
+        {filtered && (
+          <Link href="/" className="link ml-4">Filter zurücksetzen</Link>
+        )}
+      </p>
+
+      {error && <p role="alert" className="text-sm text-alert">Fehler beim Laden: {error.message}</p>}
 
       {listings.length === 0 ? (
-        <div className="card p-10 text-center text-gray-500">
-          <p className="text-lg font-semibold text-gray-700">Keine Karten gefunden</p>
-          <p className="mt-1 text-sm">Leg die erste Karte in deinen Binder!</p>
+        <div className="py-10">
+          <p className="font-medium">Keine Karten gefunden.</p>
+          <p className="mt-1 text-sm text-muted">
+            {filtered ? "Versuch es mit weniger Filtern." : "Leg die erste Karte in deinen Binder."}
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {listings.map((l) => (
             <ListingCard key={l.id} listing={l} />
           ))}
@@ -141,10 +140,10 @@ export default async function MarketplacePage({ searchParams }: PageProps<"/">) 
       )}
 
       {pages > 1 && (
-        <nav className="flex items-center justify-center gap-2">
-          {page > 1 && <Link href={pageHref(page - 1)} className="btn-secondary">← Zurück</Link>}
-          <span className="text-sm text-gray-600">Seite {page} von {pages}</span>
-          {page < pages && <Link href={pageHref(page + 1)} className="btn-secondary">Weiter →</Link>}
+        <nav className="flex items-center gap-4 border-t border-line pt-4 text-sm">
+          {page > 1 && <Link href={pageHref(page - 1)} className="link">Vorherige Seite</Link>}
+          <span className="text-muted">Seite {page} von {pages}</span>
+          {page < pages && <Link href={pageHref(page + 1)} className="link">Nächste Seite</Link>}
         </nav>
       )}
     </div>

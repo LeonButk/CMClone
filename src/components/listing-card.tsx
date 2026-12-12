@@ -2,42 +2,36 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { ListingWithSeller } from "@/lib/types";
 import { CardImage } from "./card-image";
-import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "./badges";
+import { CardAttributes } from "./badges";
 
 export function ListingCard({ listing }: { listing: ListingWithSeller }) {
   const sold = listing.status === "sold";
   return (
-    <Link
-      href={`/card/${listing.id}`}
-      className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md"
-    >
+    <Link href={`/card/${listing.id}`} className="group flex flex-col">
       <div className="relative">
-        <CardImage path={listing.image_path} alt={listing.card_name} />
+        <CardImage path={listing.image_path} alt={listing.card_name} className={sold ? "opacity-40" : ""} />
         {sold && (
-          <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-black uppercase tracking-widest text-white">
+          <span className="absolute left-2 top-2 rounded-sm bg-white px-1.5 py-0.5 text-xs font-medium">
             Vergeben
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <div className="flex flex-wrap gap-1">
-          <RarityBadge value={listing.rarity} />
-          <ConditionBadge value={listing.condition} />
-          <LanguageBadge value={listing.language} />
-          <ParallelBadge show={listing.is_parallel} />
-        </div>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-pirate">
-          {listing.card_name}
-        </h3>
-        {listing.card_code && (
-          <p className="font-mono text-xs text-gray-500">{listing.card_code}</p>
-        )}
-        <div className="mt-auto flex items-end justify-between pt-1">
-          <span className="text-lg font-bold text-navy-900">
-            {listing.price != null ? formatPrice(listing.price) : <span className="text-sm font-medium text-gray-400">ohne Wert</span>}
+      <div className="mt-2 flex flex-1 flex-col">
+        <h3 className="line-clamp-2 text-sm font-medium leading-snug group-hover:underline">{listing.card_name}</h3>
+        <CardAttributes
+          className="mt-0.5"
+          code={listing.card_code}
+          rarity={listing.rarity}
+          condition={listing.condition}
+          language={listing.language}
+          parallel={listing.is_parallel}
+        />
+        <div className="mt-auto flex items-baseline justify-between gap-2 pt-1.5 text-sm">
+          <span className="font-semibold tabular-nums">
+            {listing.price != null ? formatPrice(listing.price) : <span className="font-normal text-faint">ohne Wert</span>}
           </span>
-          <span className="text-xs text-gray-500">
-            {listing.quantity > 1 ? `${listing.quantity}× · ` : ""}@{listing.seller?.username}
+          <span className="truncate text-xs text-muted">
+            {listing.quantity > 1 ? `${listing.quantity}×, ` : ""}@{listing.seller?.username}
           </span>
         </div>
       </div>

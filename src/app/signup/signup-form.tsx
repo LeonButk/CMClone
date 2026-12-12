@@ -16,7 +16,7 @@ export function SignupForm() {
       <div>
         <label className="label" htmlFor="username">Benutzername</label>
         <input id="username" name="username" required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_]+" className="input" placeholder="z.B. strawhat_luffy" />
-        <p className="mt-1 text-xs text-gray-500">3–20 Zeichen: Buchstaben, Zahlen, _</p>
+        <p className="mt-1 text-xs text-muted">3–20 Zeichen: Buchstaben, Zahlen, _</p>
       </div>
       <div>
         <label className="label" htmlFor="email">E-Mail</label>

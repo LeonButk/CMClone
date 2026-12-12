@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isActive } from "./nav-links";
 
 type Props = {
   links: { href: string; label: string; badge?: number }[];
@@ -14,6 +15,7 @@ export function MobileMenu({ links, logout }: Props) {
   const pathname = usePathname();
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setOpen(false), [pathname]);
+  const total = links.reduce((n, l) => n + (l.badge ?? 0), 0);
 
   return (
     <div className="ml-auto md:hidden">
@@ -21,24 +23,29 @@ export function MobileMenu({ links, logout }: Props) {
         aria-label="Menü"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="rounded-md p-2 hover:bg-white/10"
+        className="flex items-center gap-2 p-2 text-sm"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        {!open && total > 0 && <span className="font-semibold text-alert">{total}</span>}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-14 border-t border-white/10 bg-navy-950 px-4 pb-4 shadow-lg">
+        <div className="absolute inset-x-0 top-14 border-b border-line bg-white px-4 pb-2">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="flex items-center justify-between border-b border-white/5 py-3 text-sm">
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`flex items-center justify-between border-b border-line py-3 text-sm ${
+                isActive(pathname, l.href) ? "font-semibold" : ""
+              }`}
+            >
               {l.label}
-              {!!l.badge && (
-                <span className="rounded-full bg-pirate px-2 py-0.5 text-xs font-bold">{l.badge}</span>
-              )}
+              {!!l.badge && <span className="font-semibold text-alert">{l.badge}</span>}
             </Link>
           ))}
           <form action={logout}>
-            <button className="py-3 text-sm text-gray-400">Abmelden</button>
+            <button className="py-3 text-sm text-muted">Abmelden</button>
           </form>
         </div>
       )}

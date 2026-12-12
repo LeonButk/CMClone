@@ -18,10 +18,10 @@ const TABS = [
 ] as const;
 
 const STATUS: Record<PurchaseRequest["status"], { label: string; cls: string }> = {
-  pending: { label: "Offen", cls: "bg-amber-100 text-amber-800" },
-  accepted: { label: "Angenommen", cls: "bg-emerald-100 text-emerald-800" },
-  declined: { label: "Abgelehnt", cls: "bg-red-100 text-red-700" },
-  cancelled: { label: "Zurückgezogen", cls: "bg-gray-100 text-gray-600" },
+  pending: { label: "Offen", cls: "font-medium" },
+  accepted: { label: "Angenommen", cls: "font-medium text-ok" },
+  declined: { label: "Abgelehnt", cls: "text-muted" },
+  cancelled: { label: "Zurückgezogen", cls: "text-muted" },
 };
 
 const dateTime = (iso: string | null) =>
@@ -38,17 +38,17 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Admin</h1>
-        <p className="text-sm text-gray-500">Nur für dich sichtbar. Hier siehst du alles, was auf Flex Binder passiert.</p>
+        <h1 className="page-title">Admin</h1>
+        <p className="page-intro">Nur für dich sichtbar. Hier siehst du alles, was auf Flex Binder passiert.</p>
       </div>
 
-      <nav className="flex flex-wrap gap-1 border-b border-gray-200">
+      <nav className="flex flex-wrap gap-6 border-b border-line">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/admin?tab=${t.key}`}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
-              tab === t.key ? "border-pirate text-pirate" : "border-transparent text-gray-600 hover:text-gray-900"
+            className={`-mb-px border-b-2 py-2 text-sm ${
+              tab === t.key ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
             {t.label}
@@ -57,9 +57,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </nav>
 
       {userFilter && (
-        <p className="text-sm text-gray-600">
-          Gefiltert auf <b>@{userFilter}</b> ·{" "}
-          <Link href={`/admin?tab=${tab}`} className="text-pirate hover:underline">Filter entfernen</Link>
+        <p className="text-sm text-muted">
+          Gefiltert auf <b>@{userFilter}</b>.{" "}
+          <Link href={`/admin?tab=${tab}`} className="link">Filter entfernen</Link>
         </p>
       )}
 
@@ -107,23 +107,25 @@ async function Overview() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="grid max-w-3xl grid-cols-1 gap-x-10 sm:grid-cols-2">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="card p-4 transition hover:shadow-md">
-            <p className="text-xs text-gray-500">{s.label}</p>
-            <p className="mt-1 text-2xl font-bold text-navy-900">{s.value}</p>
-            {s.sub && <p className="text-xs text-gray-400">{s.sub}</p>}
+          <Link key={s.label} href={s.href} className="group flex items-baseline justify-between border-b border-line py-2.5 text-sm">
+            <dt className="group-hover:underline">
+              {s.label}
+              {s.sub && <span className="ml-2 text-xs text-faint">{s.sub}</span>}
+            </dt>
+            <dd className="font-semibold tabular-nums">{s.value}</dd>
           </Link>
         ))}
-      </div>
+      </dl>
 
-      <div className="card p-5">
-        <h2 className="mb-3 font-semibold">Einladungscode</h2>
+      <section className="max-w-3xl">
+        <h2 className="mb-3 text-base font-semibold">Einladungscode</h2>
         <InviteCodeBox code={code} />
-      </div>
+      </section>
 
-      <p className="text-xs text-gray-500">
-        Hinweis: Erledigte Anfragen und Angebote werden nach 30 Tagen automatisch gelöscht – ältere Vorgänge sind hier
+      <p className="text-xs text-muted">
+        Erledigte Anfragen und Angebote werden nach 30 Tagen automatisch gelöscht. Ältere Vorgänge sind hier
         daher nicht mehr sichtbar.
       </p>
     </div>
@@ -141,9 +143,9 @@ async function Users() {
   const users = (data ?? []) as AdminUser[];
 
   return (
-    <div className="card overflow-x-auto">
+    <div className="overflow-x-auto border-y border-line">
       <table className="w-full min-w-[760px] text-sm">
-        <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+        <thead className="border-b border-line text-left text-xs text-muted">
           <tr>
             <th className="px-4 py-3">Nutzer</th>
             <th className="px-4 py-3">Dabei seit / letzter Login</th>
@@ -153,25 +155,25 @@ async function Users() {
             <th className="px-4 py-3">Aktionen</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-line">
           {users.map((u) => (
-            <tr key={u.id} className={u.banned_at ? "bg-red-50/60" : ""}>
+            <tr key={u.id} className={u.banned_at ? "text-muted" : ""}>
               <td className="px-4 py-3">
-                <Link href={`/u/${u.username}`} className="font-semibold hover:text-pirate">
+                <Link href={`/u/${u.username}`} className="font-medium hover:underline">
                   @{u.username}
                 </Link>
                 {u.is_admin && (
-                  <span className="ml-2 rounded bg-navy-900 px-1.5 py-0.5 text-[10px] font-bold text-straw">ADMIN</span>
+                  <span className="ml-2 text-xs text-muted">(Admin)</span>
                 )}
-                <p className="text-xs text-gray-500">{u.email}</p>
+                <p className="text-xs text-muted">{u.email}</p>
                 {u.banned_at && (
-                  <p className="text-xs font-medium text-red-600">
+                  <p className="text-xs font-medium text-alert">
                     Gesperrt seit {formatDate(u.banned_at)}
                     {u.ban_reason ? ` – ${u.ban_reason}` : ""}
                   </p>
                 )}
               </td>
-              <td className="px-4 py-3 text-xs text-gray-600">
+              <td className="px-4 py-3 text-xs text-muted">
                 {formatDate(u.created_at)}
                 <br />
                 {dateTime(u.last_sign_in_at)}
@@ -182,17 +184,17 @@ async function Users() {
                 {u.requests} / {u.offers}
               </td>
               <td className="px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/admin?tab=activity&user=${u.username}`} className="btn-secondary !px-3 !py-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link href={`/admin?tab=activity&user=${u.username}`} className="link text-xs">
                     Aktivität
                   </Link>
-                  <Link href={`/admin?tab=content&user=${u.username}`} className="btn-secondary !px-3 !py-1.5 text-xs">
+                  <Link href={`/admin?tab=content&user=${u.username}`} className="link text-xs">
                     Inhalte
                   </Link>
                   {u.is_admin ? null : u.banned_at ? (
                     <form action={unbanUser}>
                       <input type="hidden" name="user_id" value={u.id} />
-                      <button className="btn bg-emerald-600 !px-3 !py-1.5 text-xs text-white hover:bg-emerald-700">
+                      <button className="btn-secondary !px-3 !py-1 text-xs">
                         Entsperren
                       </button>
                     </form>
@@ -295,72 +297,61 @@ async function Activity({ user, status }: { user: string; status: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-4 text-sm">
         {[{ key: "", label: "Alle" }, ...Object.entries(STATUS).map(([key, v]) => ({ key, label: v.label }))].map((f) => (
           <Link
             key={f.key}
             href={filterHref(f.key)}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              validStatus === f.key ? "bg-navy-900 text-white" : "bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50"
-            }`}
+            aria-current={validStatus === f.key ? "true" : undefined}
+            className={validStatus === f.key ? "font-medium text-ink underline underline-offset-4" : "text-muted hover:text-ink"}
           >
             {f.label}
           </Link>
         ))}
-        <span className="ml-auto self-center text-xs text-gray-500">{rows.length} Einträge</span>
+        <span className="ml-auto self-center text-xs text-muted">{rows.length} Einträge</span>
       </div>
 
       {rows.length === 0 ? (
-        <div className="card p-6 text-sm text-gray-500">Keine Einträge.</div>
+        <p className="text-sm text-muted">Keine Einträge.</p>
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="overflow-x-auto border-y border-line">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-line text-left text-xs text-muted">
               <tr>
                 <th className="px-4 py-3">Art</th>
                 <th className="px-4 py-3">Karte</th>
-                <th className="px-4 py-3">Von → An</th>
+                <th className="px-4 py-3">Von, an</th>
                 <th className="px-4 py-3">Wert</th>
                 <th className="px-4 py-3">Nachricht</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Erstellt / geändert</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line">
               {rows.map((r) => (
                 <tr key={r.key} className="align-top">
                   <td className="px-4 py-3">
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                        r.kind === "Anfrage"
-                          ? "bg-navy-900 text-straw"
-                          : r.kind === "Tausch"
-                            ? "bg-sky-600 text-white"
-                            : "bg-straw text-navy-950"
-                      }`}
-                    >
-                      {r.kind.toUpperCase()}
-                    </span>
+                    {r.kind}
                   </td>
                   <td className="px-4 py-3">
-                    <Link href={r.href} className="font-medium hover:text-pirate">
+                    <Link href={r.href} className="font-medium hover:underline">
                       {r.quantity}× {r.card}
                     </Link>
-                    {r.code && <p className="font-mono text-xs text-gray-500">{r.code}</p>}
+                    {r.code && <p className="text-xs text-muted">{r.code}</p>}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <Link href={`/admin?tab=activity&user=${r.from}`} className="hover:text-pirate">@{r.from}</Link>
-                    {" → "}
-                    <Link href={`/admin?tab=activity&user=${r.to}`} className="hover:text-pirate">@{r.to}</Link>
+                    <Link href={`/admin?tab=activity&user=${r.from}`} className="hover:underline">@{r.from}</Link>
+                    <br />
+                    <Link href={`/admin?tab=activity&user=${r.to}`} className="hover:underline">@{r.to}</Link>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">{r.value}</td>
-                  <td className="max-w-xs px-4 py-3 text-gray-700">{r.message ?? <span className="text-gray-300">–</span>}</td>
+                  <td className="max-w-xs px-4 py-3 text-ink">{r.message ?? <span className="text-faint">–</span>}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>
+                    <span className={STATUS[r.status].cls}>
                       {STATUS[r.status].label}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs whitespace-nowrap text-gray-500">
+                  <td className="px-4 py-3 text-xs whitespace-nowrap text-muted">
                     {dateTime(r.created_at)}
                     <br />
                     {dateTime(r.updated_at)}
@@ -425,8 +416,8 @@ async function Content({ user, q }: { user: string; q: string }) {
       <form action="/admin" className="flex gap-2">
         <input type="hidden" name="tab" value="content" />
         {user && <input type="hidden" name="user" value={user} />}
-        <input name="q" defaultValue={q} placeholder="Name, Code oder Kommentar durchsuchen…" className="input max-w-md" />
-        <button className="btn-dark">Suchen</button>
+        <input name="q" defaultValue={q} placeholder="Name, Code oder Kommentar durchsuchen" className="input max-w-md" />
+        <button className="btn-secondary">Suchen</button>
       </form>
       <ContentTable title="Karten in Bindern" kind="card" rows={(cards ?? []) as unknown as ContentRow[]} />
       <ContentTable title="Suchen" kind="wanted" rows={(wanted ?? []) as unknown as ContentRow[]} />
@@ -437,24 +428,24 @@ async function Content({ user, q }: { user: string; q: string }) {
 function ContentTable({ title, kind, rows }: { title: string; kind: "card" | "wanted"; rows: ContentRow[] }) {
   return (
     <section>
-      <h2 className="mb-2 font-semibold">
+      <h2 className="mb-2 text-base font-semibold">
         {title} ({rows.length})
       </h2>
       {rows.length === 0 ? (
-        <div className="card p-5 text-sm text-gray-500">Keine Einträge.</div>
+        <p className="text-sm text-muted">Keine Einträge.</p>
       ) : (
-        <div className="card divide-y divide-gray-100">
+        <div className="divide-y divide-line border-y border-line">
           {rows.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+            <div key={r.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
               <div className="min-w-0 flex-1">
-                <Link href={kind === "card" ? `/card/${r.id}` : `/wanted/${r.id}`} className="font-medium hover:text-pirate">
+                <Link href={kind === "card" ? `/card/${r.id}` : `/wanted/${r.id}`} className="font-medium hover:underline">
                   {r.card_name}
                 </Link>
-                {r.card_code && <span className="ml-2 font-mono text-xs text-gray-500">{r.card_code}</span>}
-                <span className="ml-2 text-xs text-gray-500">
-                  @{r.owner?.username} · {formatDate(r.created_at)} · {r.status}
+                {r.card_code && <span className="ml-2 text-xs text-muted">{r.card_code}</span>}
+                <span className="ml-2 text-xs text-muted">
+                  @{r.owner?.username}, {formatDate(r.created_at)}, {r.status === "active" ? "aktiv" : r.status === "sold" ? "vergeben" : r.status === "found" ? "gefunden" : r.status}
                 </span>
-                {r.comment && <p className="truncate text-xs text-gray-600">„{r.comment}“</p>}
+                {r.comment && <p className="truncate text-xs text-muted">„{r.comment}“</p>}
               </div>
               <AdminDeleteButton id={r.id} kind={kind} name={r.card_name} />
             </div>
@@ -467,8 +458,8 @@ function ContentTable({ title, kind, rows }: { title: string; kind: "card" | "wa
 
 function ErrorBox({ message }: { message: string }) {
   return (
-    <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-      Fehler: {message} – wurde das aktuelle schema.sql in Supabase ausgeführt?
+    <p role="alert" className="text-sm text-alert">
+      Fehler: {message}. Wurde das aktuelle Datenbank-Schema in Supabase ausgeführt?
     </p>
   );
 }

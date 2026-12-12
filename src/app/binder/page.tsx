@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { CardImage } from "@/components/card-image";
-import { ConditionBadge, LanguageBadge, ParallelBadge, RarityBadge } from "@/components/badges";
+import { CardAttributes } from "@/components/badges";
 import { setListingStatus } from "@/app/actions/listings";
 
 export const metadata = { title: "Mein Binder" };
@@ -25,59 +25,61 @@ export default async function MyBinderPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Mein Binder</h1>
-          <p className="text-sm text-gray-600">
-            {active.length} ausgestellt · Sammlungswert {formatPrice(value)}
+          <h1 className="page-title">Mein Binder</h1>
+          <p className="page-intro">
+            {active.length} {active.length === 1 ? "Karte" : "Karten"} ausgestellt, Sammlungswert{" "}
+            <span className="tabular-nums">{formatPrice(value)}</span>.{" "}
+            <Link href="/wanted?mine=1" className="link">Meine Suchen</Link>
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/wanted?mine=1" className="btn-secondary">Meine Suchen</Link>
-          <Link href="/add" className="btn-primary">+ Karte ausstellen</Link>
-        </div>
+        <Link href="/add" className="btn-primary">Karte ausstellen</Link>
       </div>
 
       {listings.length === 0 ? (
-        <div className="card p-10 text-center text-gray-500">
-          Dein Binder ist noch leer.
+        <div className="border-t border-line py-10">
+          <p className="font-medium">Dein Binder ist noch leer.</p>
+          <p className="mt-1 text-sm text-muted">Stell deine erste Karte aus, damit deine Freunde sie sehen.</p>
         </div>
       ) : (
-        <div className="card divide-y divide-gray-100">
-          {listings.map((l) => (
-            <div key={l.id} className={`flex items-center gap-4 p-3 ${l.status === "sold" ? "opacity-60" : ""}`}>
-              <Link href={`/card/${l.id}`} className="w-14 shrink-0 overflow-hidden rounded-md">
-                <CardImage path={l.image_path} alt={l.card_name} />
-              </Link>
-              <div className="min-w-0 flex-1">
-                <Link href={`/card/${l.id}`} className="block truncate font-semibold hover:text-pirate">
-                  {l.card_name}
+        <ul className="divide-y divide-line border-y border-line">
+          {listings.map((l) => {
+            const sold = l.status === "sold";
+            return (
+              <li key={l.id} className="flex items-center gap-4 py-3">
+                <Link href={`/card/${l.id}`} className={`w-12 shrink-0 ${sold ? "opacity-40" : ""}`}>
+                  <CardImage path={l.image_path} alt={l.card_name} />
                 </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-1">
-                  {l.card_code && <span className="mr-1 font-mono text-xs text-gray-500">{l.card_code}</span>}
-                  <RarityBadge value={l.rarity} />
-                  <ConditionBadge value={l.condition} />
-                  <LanguageBadge value={l.language} />
-                  <ParallelBadge show={l.is_parallel} />
+                <div className="min-w-0 flex-1">
+                  <Link href={`/card/${l.id}`} className="block truncate text-sm font-medium hover:underline">
+                    {l.card_name}
+                  </Link>
+                  <CardAttributes
+                    className="mt-0.5"
+                    code={l.card_code}
+                    rarity={l.rarity}
+                    condition={l.condition}
+                    language={l.language}
+                    parallel={l.is_parallel}
+                  />
                 </div>
-              </div>
-              <div className="text-right">
-                <p className="font-bold">{l.price != null ? formatPrice(l.price) : "–"}</p>
-                <p className="text-xs text-gray-500">{l.status === "sold" ? "vergeben" : `${l.quantity} Stück`}</p>
-              </div>
-              <div className="hidden gap-2 sm:flex">
-                <Link href={`/card/${l.id}/edit`} className="btn-secondary !px-3 !py-1.5 text-xs">Bearbeiten</Link>
-                <form action={setListingStatus}>
-                  <input type="hidden" name="id" value={l.id} />
-                  <input type="hidden" name="status" value={l.status === "sold" ? "active" : "sold"} />
-                  <button className="btn-secondary !px-3 !py-1.5 text-xs">
-                    {l.status === "sold" ? "Ausstellen" : "Vergeben"}
-                  </button>
-                </form>
-              </div>
-            </div>
-          ))}
-        </div>
+                <div className="text-right text-sm">
+                  <p className="tabular-nums">{l.price != null ? formatPrice(l.price) : <span className="text-faint">ohne Wert</span>}</p>
+                  <p className="text-xs text-muted">{sold ? "Vergeben" : `${l.quantity} Stück`}</p>
+                </div>
+                <div className="hidden items-center gap-4 pl-2 text-sm sm:flex">
+                  <Link href={`/card/${l.id}/edit`} className="link">Bearbeiten</Link>
+                  <form action={setListingStatus}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <input type="hidden" name="status" value={sold ? "active" : "sold"} />
+                    <button className="link">{sold ? "Wieder ausstellen" : "Als vergeben markieren"}</button>
+                  </form>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

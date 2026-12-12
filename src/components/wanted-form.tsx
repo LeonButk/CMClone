@@ -15,25 +15,25 @@ type Props = {
 export function WantedForm({ userId, wanted, action }: Props) {
   const [state, formAction] = useActionState(action, undefined);
   return (
-    <form action={formAction} className="grid gap-6 md:grid-cols-[240px_1fr]">
+    <form action={formAction} className="grid max-w-4xl gap-8 md:grid-cols-[220px_1fr]">
       {wanted && <input type="hidden" name="id" value={wanted.id} />}
       <ImagePicker userId={userId} initialPath={wanted?.image_path ?? null} />
 
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
           <div>
-            <label className="label" htmlFor="card_name">Welche Karte suchst du? *</label>
+            <label className="label" htmlFor="card_name">Welche Karte suchst du?</label>
             <input id="card_name" name="card_name" required maxLength={120} defaultValue={wanted?.card_name} className="input" placeholder="Roronoa Zoro" />
           </div>
           <div>
-            <label className="label" htmlFor="card_code">Kartennummer</label>
-            <input id="card_code" name="card_code" maxLength={20} defaultValue={wanted?.card_code ?? ""} className="input font-mono uppercase" placeholder="OP01-025" />
+            <label className="label" htmlFor="card_code">Kartennummer <span className="font-normal text-faint">optional</span></label>
+            <input id="card_code" name="card_code" maxLength={20} defaultValue={wanted?.card_code ?? ""} className="input uppercase" placeholder="OP01-025" />
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="set_name">Set / Edition</label>
+            <label className="label" htmlFor="set_name">Set / Edition <span className="font-normal text-faint">optional</span></label>
             <input id="set_name" name="set_name" maxLength={80} defaultValue={wanted?.set_name ?? ""} className="input" placeholder="Romance Dawn" />
           </div>
           <div>
@@ -69,13 +69,13 @@ export function WantedForm({ userId, wanted, action }: Props) {
         </div>
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="is_parallel" defaultChecked={wanted?.is_parallel} className="h-4 w-4 accent-pirate" />
+          <input type="checkbox" name="is_parallel" defaultChecked={wanted?.is_parallel} className="h-4 w-4 accent-action" />
           Nur Parallel / Alternate Art
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="max_value">Ist mir bis zu … € wert</label>
+            <label className="label" htmlFor="max_value">Ist mir bis zu (€) wert</label>
             <input id="max_value" name="max_value" inputMode="decimal" defaultValue={wanted?.max_value != null ? String(wanted.max_value).replace(".", ",") : ""} className="input" placeholder="optional" />
           </div>
           <div>
@@ -85,12 +85,12 @@ export function WantedForm({ userId, wanted, action }: Props) {
         </div>
 
         <div>
-          <label className="label" htmlFor="comment">Kommentar</label>
+          <label className="label" htmlFor="comment">Kommentar <span className="font-normal text-faint">optional</span></label>
           <textarea id="comment" name="comment" rows={3} maxLength={500} defaultValue={wanted?.comment ?? ""} className="input" placeholder="z.B. fehlt mir noch für mein Zoro-Deck, tausche auch" />
         </div>
 
         <FormMessage state={state} />
-        <SubmitButton pendingText="Speichern…" className="btn-primary w-full sm:w-auto">
+        <SubmitButton pendingText="Speichern…" className="btn-primary">
           {wanted ? "Änderungen speichern" : "Suche veröffentlichen"}
         </SubmitButton>
       </div>

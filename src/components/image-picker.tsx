@@ -98,7 +98,7 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
   async function pasteFromButton() {
     setError(null);
     if (!navigator.clipboard?.read) {
-      setError("Dein Browser erlaubt das nicht per Button – drücke Strg+V (Mac: Cmd+V) auf der Seite.");
+      setError("Dein Browser erlaubt das nicht per Button. Drücke Strg+V (Mac: Cmd+V) auf der Seite.");
       return;
     }
     try {
@@ -107,9 +107,9 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
         const type = item.types.find((t) => t.startsWith("image/"));
         if (type) return upload(await item.getType(type));
       }
-      setError("In der Zwischenablage ist kein Bild. Tipp: Rechtsklick aufs Bild → „Bild kopieren“.");
+      setError("In der Zwischenablage ist kein Bild. Tipp: Rechtsklick aufs Bild, dann „Bild kopieren“.");
     } catch {
-      setError("Zugriff auf die Zwischenablage verweigert – drücke stattdessen Strg+V (Mac: Cmd+V).");
+      setError("Zugriff auf die Zwischenablage verweigert. Drücke stattdessen Strg+V (Mac: Cmd+V).");
     }
   }
 
@@ -118,7 +118,7 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
   return (
     <div className="space-y-2">
       <input type="hidden" name={name} value={path ?? ""} />
-      <span className="label">Foto (optional)</span>
+      <span className="label">Foto <span className="font-normal text-faint">optional</span></span>
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
@@ -133,8 +133,8 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
           const file = firstImage(e.dataTransfer.items) ?? e.dataTransfer.files[0];
           if (file?.type.startsWith("image/")) upload(file);
         }}
-        className={`relative block aspect-[63/88] w-full overflow-hidden rounded-xl border-2 border-dashed bg-white text-sm text-gray-500 transition hover:border-navy-800 ${
-          dragging ? "border-pirate bg-red-50" : "border-gray-300"
+        className={`relative block aspect-[63/88] w-full overflow-hidden rounded border border-dashed text-sm text-muted hover:border-ink ${
+          dragging ? "border-action bg-soft" : "border-faint bg-white"
         }`}
       >
         {preview ? (
@@ -145,10 +145,9 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
               "Wird hochgeladen…"
             ) : (
               <>
-                <span className="block font-medium text-gray-700">Foto hinzufügen</span>
+                <span className="block font-medium text-ink">Foto auswählen</span>
                 <span className="mt-1 block text-xs">
-                  Klicken, Bild hierher ziehen oder mit <kbd className="rounded bg-gray-100 px-1">Strg</kbd>+
-                  <kbd className="rounded bg-gray-100 px-1">V</kbd> einfügen
+                  Klicken, Bild hierher ziehen oder mit Strg+V einfügen
                 </span>
               </>
             )}
@@ -173,17 +172,17 @@ export function ImagePicker({ userId, initialPath, name = "image_path" }: Props)
           type="button"
           onClick={pasteFromButton}
           disabled={uploading}
-          className="text-xs font-medium text-navy-800 hover:text-pirate"
+          className="link text-xs"
         >
-          📋 Aus Zwischenablage einfügen
+          Aus Zwischenablage einfügen
         </button>
         {preview && (
-          <button type="button" onClick={() => setPath(null)} className="text-xs text-gray-500 hover:text-pirate">
+          <button type="button" onClick={() => setPath(null)} className="text-xs text-muted hover:underline">
             Foto entfernen
           </button>
         )}
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-alert">{error}</p>}
     </div>
   );
 }

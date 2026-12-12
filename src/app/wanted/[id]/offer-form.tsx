@@ -23,7 +23,7 @@ export function OfferForm({ wantedId, maxQuantity, defaultLanguage, parallelRequ
   if (state?.success) return <FormMessage state={state} />;
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="wanted_id" value={wantedId} />
 
       {myCards.length > 0 && (
@@ -46,17 +46,25 @@ export function OfferForm({ wantedId, maxQuantity, defaultLanguage, parallelRequ
                 (form.elements.namedItem("offered_value") as HTMLInputElement).value = String(card.price).replace(".", ",");
             }}
           >
-            <option value="">– keine verknüpfen –</option>
-            {myCards.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.matches ? "★ " : ""}
-                {c.card_name}
-                {c.card_code ? ` (${c.card_code})` : ""} · {c.condition} · {c.language}
-                {c.price != null ? ` · ${formatPrice(c.price)}` : ""}
-              </option>
-            ))}
+            <option value="">Keine verknüpfen</option>
+            {[
+              { label: "Passt zur Suche", cards: myCards.filter((c) => c.matches) },
+              { label: "Weitere Karten", cards: myCards.filter((c) => !c.matches) },
+            ]
+              .filter((g) => g.cards.length > 0)
+              .map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.cards.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.card_name}
+                      {c.card_code ? ` (${c.card_code})` : ""}, {c.condition}, {c.language}
+                      {c.price != null ? `, ${formatPrice(c.price)}` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
           </select>
-          <p className="mt-1 text-xs text-gray-500">★ = passt zur Suche. Die Karte muss nicht im Binder sein.</p>
+          <p className="mt-1 text-xs text-muted">Optional. Du kannst auch eine Karte anbieten, die nicht in deinem Binder liegt.</p>
         </div>
       )}
 
@@ -89,18 +97,18 @@ export function OfferForm({ wantedId, maxQuantity, defaultLanguage, parallelRequ
           <input id="offered_value" name="offered_value" inputMode="decimal" placeholder="optional" className="input" />
         </div>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
-          <input type="checkbox" name="is_parallel" defaultChecked={parallelRequired} className="h-4 w-4 accent-pirate" />
+          <input type="checkbox" name="is_parallel" defaultChecked={parallelRequired} className="h-4 w-4 accent-action" />
           Parallel / Alt Art
         </label>
       </div>
 
       <div>
         <label className="label" htmlFor="message">Nachricht</label>
-        <textarea id="message" name="message" rows={2} maxLength={500} className="input" placeholder="z.B. Hab sie doppelt – kann ich dir Freitag mitbringen." />
+        <textarea id="message" name="message" rows={2} maxLength={500} className="input" placeholder="z.B. Hab sie doppelt, kann ich dir Freitag mitbringen." />
       </div>
 
       <FormMessage state={state} />
-      <SubmitButton pendingText="Wird gesendet…">Angebot schicken</SubmitButton>
+      <SubmitButton className="btn-primary" pendingText="Wird gesendet…">Angebot schicken</SubmitButton>
     </form>
   );
 }
